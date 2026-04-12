@@ -2,24 +2,34 @@ import * as Phaser from "phaser";
 import { useGameStore } from "@game/state/GameStore";
 import { createDataProvider } from "@data/DataProvider";
 
+/**
+ * Tile colors derived from Google Maps satellite imagery of Playa del Carmen.
+ * Each entry: [fill, stroke]
+ */
 const TILE_COLORS: Record<string, [number, number]> = {
-  residential:    [0x4a6741, 0x5a7a51],
-  commercial:     [0x6b5c3e, 0x7b6c4e],
-  mixed:          [0x5a6a7a, 0x6a7a8a],
-  hotel:          [0x3a7a9a, 0x4a8aaa],
-  road:           [0x444444, 0x555555],
-  road_special:   [0xe0c060, 0xf0d070],
-  beach:          [0xc2b280, 0xd4c590],
-  water:          [0x1a6b8a, 0x2080a0],
-  infrastructure: [0x8a5a3a, 0x9a6a4a],
+  // Zones — based on real satellite view
+  residential:    [0x8a9a78, 0x7a8a68],  // Green-gray, tropical vegetation + small buildings
+  commercial:     [0xa09080, 0x908070],  // Warm gray-beige, dense urban blocks
+  mixed:          [0x9a8a7a, 0x8a7a6a],  // Warm brown-gray, Gonzalo Guerrero character
+  hotel:          [0x7aaaba, 0x6a9aaa],  // Blue-gray, pools and large complexes
+  road:           [0x606060, 0x505050],  // Dark gray asphalt
+  road_special:   [0xd4c4a0, 0xc4b490],  // Sand/beige — 5ta Avenida peatonal
+  beach:          [0xddd4b8, 0xccc4a8],  // Light sand
+  water:          [0x2aaabb, 0x1a9aaa],  // Caribbean turquoise
+  infrastructure: [0x8a7060, 0x7a6050],  // Warm brown — muelle/terminal
+  // Selection
   highlight:      [0x4a9eff, 0x4a9eff],
 };
 
-const BUILDING_COLORS: Record<string, [number, number, number]> = {
-  residential:    [0x6a8a5a, 0x4a6a3a, 0x5a7a4a],
-  commercial:     [0x8a7a5a, 0x6a5a3a, 0x7a6a4a],
-  mixed:          [0x7a8a9a, 0x5a6a7a, 0x6a7a8a],
-  hotel:          [0x5a9aba, 0x3a7a9a, 0x4a8aaa],
+/**
+ * Building colors from satellite: terracotta roofs, white/beige walls.
+ * [top face, right face, left face]
+ */
+const BUILDING_COLORS: Record<string, { top: number; right: number; left: number; height: number }> = {
+  residential:    { top: 0xc47a50, right: 0x8a5a3a, left: 0xa06a45, height: 32 },  // Terracotta roof, tan walls
+  commercial:     { top: 0xb0a090, right: 0x807060, left: 0x908070, height: 40 },  // Gray roof, beige walls
+  mixed:          { top: 0xb88a60, right: 0x886a40, left: 0xa07a50, height: 44 },  // Brown/tan
+  hotel:          { top: 0xd0d0d0, right: 0x909090, left: 0xa0a0a0, height: 56 },  // White/cream, taller
 };
 
 export class PreloadScene extends Phaser.Scene {
@@ -28,14 +38,13 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Nothing to load from network — all assets are procedural
+    // All assets are procedural
   }
 
   create(): void {
     const { width, height } = this.scale;
 
-    // Show loading text
-    const loadingText = this.add
+    this.add
       .text(width / 2, height / 2, "Generando mapa...", {
         fontFamily: '"Press Start 2P"',
         fontSize: "12px",
@@ -43,16 +52,12 @@ export class PreloadScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    // Generate all textures
     this.generateTileTextures();
     this.generateBuildingTextures();
     this.generateOverlayTextures();
 
-    // Pre-build the data provider and store it
     const provider = createDataProvider("arcade");
     this.registry.set("dataProvider", provider);
-
-    loadingText.destroy();
 
     useGameStore.getState().setPhase("main_menu");
     this.scene.start("GameScene");
@@ -67,24 +72,69 @@ export class PreloadScene extends Phaser.Scene {
       const alpha = key === "highlight" ? 0.3 : 1;
       g.fillStyle(fill, alpha);
       g.beginPath();
-      g.moveTo(64, 0);
-      g.lineTo(128, 32);
-      g.lineTo(64, 64);
-      g.lineTo(0, 32);
-      g.closePath();
-      g.fillPath();
-      g.lineStyle(key === "highlight" ? 2 : 1, stroke, key === "highlight" ? 0.8 : 0.4);
-      g.strokePath();
+      g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+      g.closePath(); g.fillPath();
+
+      // Add subtle texture lines for ground tiles
+      if (key !== "highlight" && key !== "water") {
+        g.lineStyle(1, stroke, 0.3);
+        g.strokePath();
+      }
+
+      // Water gets wave lines
+      if (key === "water") {
+        g.lineStyle(1, 0x3abacb, 0.3);
+        g.beginPath();
+        g.moveTo(30, 28); g.lineTo(50, 24); g.lineTo(70, 28);
+        g.moveTo(60, 36); g.lineTo(80, 32); g.lineTo(100, 36);
+        g.strokePath();
+        g.lineStyle(1, stroke, 0.4);
+        g.beginPath();
+        g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+        g.closePath(); g.strokePath();
+      }
+
+      // Beach gets dot pattern
+      if (key === "beach") {
+        g.fillStyle(0xc4b498, 0.3);
+        g.fillCircle(40, 28, 1); g.fillCircle(70, 20, 1);
+        g.fillCircle(55, 38, 1); g.fillCircle(85, 30, 1);
+        g.lineStyle(1, stroke, 0.4);
+        g.beginPath();
+        g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+        g.closePath(); g.strokePath();
+      }
+
+      // 5ta Avenida gets center line pattern
+      if (key === "road_special") {
+        g.lineStyle(1, 0xb0a080, 0.5);
+        g.beginPath();
+        g.moveTo(44, 22); g.lineTo(84, 42);
+        g.moveTo(48, 20); g.lineTo(88, 40);
+        g.strokePath();
+        g.lineStyle(1, stroke, 0.5);
+        g.beginPath();
+        g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+        g.closePath(); g.strokePath();
+      }
+
+      if (key !== "water" && key !== "beach" && key !== "road_special") {
+        g.lineStyle(1, stroke, 0.4);
+        g.beginPath();
+        g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+        g.closePath(); g.strokePath();
+      }
+
       g.generateTexture(`tile_${key}`, 128, 64);
     }
 
-    // Backward-compatible ground tile
+    // Backward compat
     g.clear();
-    g.fillStyle(0x2d5a27, 1);
+    g.fillStyle(0x8a9a78, 1);
     g.beginPath();
     g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
     g.closePath(); g.fillPath();
-    g.lineStyle(1, 0x3a7a33, 0.5); g.strokePath();
+    g.lineStyle(1, 0x7a8a68, 0.4); g.strokePath();
     g.generateTexture("tile_ground", 128, 64);
 
     g.destroy();
@@ -94,83 +144,102 @@ export class PreloadScene extends Phaser.Scene {
     const g = this.add.graphics();
     g.setVisible(false);
 
-    for (const [key, [top, right, left]] of Object.entries(BUILDING_COLORS)) {
+    for (const [key, colors] of Object.entries(BUILDING_COLORS)) {
       g.clear();
-      const bh = 48;
+      const bh = colors.height;
 
-      // Top face
-      g.fillStyle(top, 1);
+      // Top face (roof)
+      g.fillStyle(colors.top, 1);
       g.beginPath();
-      g.moveTo(64, 0); g.lineTo(112, 24); g.lineTo(64, 48); g.lineTo(16, 24);
+      g.moveTo(64, 0); g.lineTo(108, 22); g.lineTo(64, 44); g.lineTo(20, 22);
       g.closePath(); g.fillPath();
 
-      // Right face
-      g.fillStyle(right, 1);
+      // Right face (shadow side)
+      g.fillStyle(colors.right, 1);
       g.beginPath();
-      g.moveTo(64, 48); g.lineTo(112, 24); g.lineTo(112, 24 + bh); g.lineTo(64, 48 + bh);
+      g.moveTo(64, 44); g.lineTo(108, 22); g.lineTo(108, 22 + bh); g.lineTo(64, 44 + bh);
       g.closePath(); g.fillPath();
 
-      // Left face
-      g.fillStyle(left, 1);
+      // Left face (lit side)
+      g.fillStyle(colors.left, 1);
       g.beginPath();
-      g.moveTo(64, 48); g.lineTo(16, 24); g.lineTo(16, 24 + bh); g.lineTo(64, 48 + bh);
+      g.moveTo(64, 44); g.lineTo(20, 22); g.lineTo(20, 22 + bh); g.lineTo(64, 44 + bh);
       g.closePath(); g.fillPath();
 
-      g.generateTexture(`building_${key}`, 128, 48 + bh);
+      // Window details on left face
+      g.fillStyle(0xffffff, 0.15);
+      const windowRows = Math.floor(bh / 12);
+      for (let wy = 0; wy < windowRows; wy++) {
+        const wyy = 30 + wy * 12;
+        g.fillRect(30, wyy, 6, 4);
+        g.fillRect(42, wyy, 6, 4);
+        g.fillRect(54, wyy, 6, 4);
+      }
+
+      // Window details on right face
+      for (let wy = 0; wy < windowRows; wy++) {
+        const wyy = 30 + wy * 12;
+        g.fillRect(72, wyy, 6, 4);
+        g.fillRect(84, wyy, 6, 4);
+        g.fillRect(96, wyy, 6, 4);
+      }
+
+      // Edge lines
+      g.lineStyle(1, 0x000000, 0.15);
+      g.beginPath();
+      g.moveTo(64, 44); g.lineTo(64, 44 + bh);
+      g.moveTo(20, 22); g.lineTo(20, 22 + bh);
+      g.moveTo(108, 22); g.lineTo(108, 22 + bh);
+      g.strokePath();
+
+      g.generateTexture(`building_${key}`, 128, 44 + bh);
     }
 
-    // Infrastructure (ferry terminal)
+    // Infrastructure (ferry terminal) — larger, distinctive
     g.clear();
-    g.fillStyle(0x9a7a5a, 1);
+    const ih = 40;
+    g.fillStyle(0xb09070, 1);
     g.beginPath();
-    g.moveTo(64, 0); g.lineTo(112, 24); g.lineTo(64, 48); g.lineTo(16, 24);
+    g.moveTo(64, 0); g.lineTo(108, 22); g.lineTo(64, 44); g.lineTo(20, 22);
     g.closePath(); g.fillPath();
-    g.fillStyle(0x7a5a3a, 1);
+    g.fillStyle(0x806040, 1);
     g.beginPath();
-    g.moveTo(64, 48); g.lineTo(112, 24); g.lineTo(112, 64); g.lineTo(64, 88);
+    g.moveTo(64, 44); g.lineTo(108, 22); g.lineTo(108, 22 + ih); g.lineTo(64, 44 + ih);
     g.closePath(); g.fillPath();
-    g.fillStyle(0x8a6a4a, 1);
+    g.fillStyle(0x907050, 1);
     g.beginPath();
-    g.moveTo(64, 48); g.lineTo(16, 24); g.lineTo(16, 64); g.lineTo(64, 88);
+    g.moveTo(64, 44); g.lineTo(20, 22); g.lineTo(20, 22 + ih); g.lineTo(64, 44 + ih);
     g.closePath(); g.fillPath();
-    g.fillStyle(0xe0c060, 1);
-    g.fillRect(60, 0, 8, 16);
-    g.generateTexture("building_infrastructure", 128, 96);
+    // Flag
+    g.fillStyle(0x4a9eff, 1);
+    g.fillRect(60, 0, 3, 14);
+    g.fillStyle(0xef4444, 1);
+    g.fillRect(63, 2, 10, 6);
+    g.generateTexture("building_infrastructure", 128, 44 + ih);
 
     g.destroy();
   }
 
-  /**
-   * Generate diamond border overlays for property states.
-   * These are drawn as outlines only (no fill or very low alpha fill)
-   * so the base tile is visible underneath.
-   */
   private generateOverlayTextures(): void {
     const g = this.add.graphics();
     g.setVisible(false);
 
     const overlays: Record<string, { color: number; fillAlpha: number }> = {
-      owned:         { color: 0x4a9eff, fillAlpha: 0.15 },  // Blue — your property
-      construction:  { color: 0xf59e0b, fillAlpha: 0.15 },  // Yellow — under construction
-      rented:        { color: 0x22c55e, fillAlpha: 0.15 },  // Green — generating income
-      for_sale:      { color: 0xffffff, fillAlpha: 0.10 },  // White — available to buy
-      completed:     { color: 0x22c55e, fillAlpha: 0.10 },  // Green light — completed building
+      owned:         { color: 0x4a9eff, fillAlpha: 0.12 },
+      construction:  { color: 0xf59e0b, fillAlpha: 0.12 },
+      rented:        { color: 0x22c55e, fillAlpha: 0.12 },
     };
 
     for (const [key, { color, fillAlpha }] of Object.entries(overlays)) {
       g.clear();
-      // Subtle fill
       g.fillStyle(color, fillAlpha);
       g.beginPath();
       g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
-      g.closePath();
-      g.fillPath();
-      // Strong border
-      g.lineStyle(2, color, 0.9);
+      g.closePath(); g.fillPath();
+      g.lineStyle(2, color, 0.8);
       g.beginPath();
       g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
-      g.closePath();
-      g.strokePath();
+      g.closePath(); g.strokePath();
       g.generateTexture(`overlay_${key}`, 128, 64);
     }
 
