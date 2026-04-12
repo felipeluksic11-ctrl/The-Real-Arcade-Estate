@@ -46,6 +46,7 @@ export class PreloadScene extends Phaser.Scene {
     // Generate all textures
     this.generateTileTextures();
     this.generateBuildingTextures();
+    this.generateOverlayTextures();
 
     // Pre-build the data provider and store it
     const provider = createDataProvider("arcade");
@@ -135,6 +136,43 @@ export class PreloadScene extends Phaser.Scene {
     g.fillStyle(0xe0c060, 1);
     g.fillRect(60, 0, 8, 16);
     g.generateTexture("building_infrastructure", 128, 96);
+
+    g.destroy();
+  }
+
+  /**
+   * Generate diamond border overlays for property states.
+   * These are drawn as outlines only (no fill or very low alpha fill)
+   * so the base tile is visible underneath.
+   */
+  private generateOverlayTextures(): void {
+    const g = this.add.graphics();
+    g.setVisible(false);
+
+    const overlays: Record<string, { color: number; fillAlpha: number }> = {
+      owned:         { color: 0x4a9eff, fillAlpha: 0.15 },  // Blue — your property
+      construction:  { color: 0xf59e0b, fillAlpha: 0.15 },  // Yellow — under construction
+      rented:        { color: 0x22c55e, fillAlpha: 0.15 },  // Green — generating income
+      for_sale:      { color: 0xffffff, fillAlpha: 0.10 },  // White — available to buy
+      completed:     { color: 0x22c55e, fillAlpha: 0.10 },  // Green light — completed building
+    };
+
+    for (const [key, { color, fillAlpha }] of Object.entries(overlays)) {
+      g.clear();
+      // Subtle fill
+      g.fillStyle(color, fillAlpha);
+      g.beginPath();
+      g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+      g.closePath();
+      g.fillPath();
+      // Strong border
+      g.lineStyle(2, color, 0.9);
+      g.beginPath();
+      g.moveTo(64, 0); g.lineTo(128, 32); g.lineTo(64, 64); g.lineTo(0, 32);
+      g.closePath();
+      g.strokePath();
+      g.generateTexture(`overlay_${key}`, 128, 64);
+    }
 
     g.destroy();
   }

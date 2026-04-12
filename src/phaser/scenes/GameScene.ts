@@ -12,10 +12,13 @@ export class GameScene extends Phaser.Scene {
   private mapRows = 32;
   private tileMap: TileInfo[][] = [];
   private highlightTile: Phaser.GameObjects.Image | null = null;
+  /** Overlay sprites keyed by "row-col" */
+  private overlays = new Map<string, Phaser.GameObjects.Image>();
   private isDragging = false;
   private dragStart = { x: 0, y: 0 };
   private cameraStart = { x: 0, y: 0 };
   private isOverview = false;
+  private unsubscribeStore: (() => void) | null = null;
 
   constructor() {
     super({ key: "GameScene" });
@@ -33,10 +36,22 @@ export class GameScene extends Phaser.Scene {
       this.setupCamera();
       this.setupInput();
       this.setupEventListeners();
+      this.refreshOverlays();
+
+      // Subscribe to store changes to update overlays
+      this.unsubscribeStore = useGameStore.subscribe(() => {
+        this.refreshOverlays();
+      });
     } catch (err) {
       console.error("[GameScene] create error:", err);
     }
   }
+
+  shutdown(): void {
+    this.unsubscribeStore?.();
+  }
+
+  // --- Rendering ---
 
   private renderIsometricMap(): void {
     for (let row = 0; row < this.mapRows; row++) {
@@ -46,8 +61,6 @@ export class GameScene extends Phaser.Scene {
 
         const { x, y } = this.tileToScreen(col, row);
         const textureKey = `tile_${tileInfo.tileType}`;
-
-        // Only add image if texture exists
         if (!this.textures.exists(textureKey)) continue;
 
         const tile = this.add.image(x, y, textureKey).setOrigin(0.5, 0.5);
@@ -56,13 +69,12 @@ export class GameScene extends Phaser.Scene {
         tile.setData("row", row);
         tile.setData("tileInfo", tileInfo);
 
-        // Render building on developed tiles
+        // Building sprite on developed tiles
         if (tileInfo.isDeveloped || tileInfo.isSpecialTile) {
           const buildingType = tileInfo.isSpecialTile
             ? "infrastructure"
             : this.getBuildingType(tileInfo);
           const buildingKey = `building_${buildingType}`;
-
           if (this.textures.exists(buildingKey)) {
             this.add
               .image(x, y - 16, buildingKey)
@@ -73,13 +85,57 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // Highlight overlay
+    // Selection highlight
     if (this.textures.exists("tile_highlight")) {
       this.highlightTile = this.add
         .image(0, 0, "tile_highlight")
         .setOrigin(0.5, 0.5)
         .setVisible(false)
         .setDepth(10000);
+    }
+  }
+
+  /**
+   * Refresh all tile overlays based on current property states.
+   * Called on store change — keeps map in sync with game state.
+   */
+  private refreshOverlays(): void {
+    const state = useGameStore.getState();
+    const playerId = state.player?.id ?? "";
+    const properties = state.properties;
+
+    // Clear existing overlays
+    for (const sprite of this.overlays.values()) {
+      sprite.destroy();
+    }
+    this.overlays.clear();
+
+    // Create overlays for properties with notable states
+    for (const [parcelId, prop] of Object.entries(properties)) {
+      let overlayKey: string | null = null;
+
+      if (prop.ownerId === playerId && prop.status === "under_construction") {
+        overlayKey = "overlay_construction";
+      } else if (prop.ownerId === playerId && (prop.status === "rented" || prop.monthlyRentalIncome > 0)) {
+        overlayKey = "overlay_rented";
+      } else if (prop.ownerId === playerId) {
+        overlayKey = "overlay_owned";
+      }
+
+      if (!overlayKey || !this.textures.exists(overlayKey)) continue;
+
+      // Parse parcel coordinates
+      const parts = parcelId.split("-");
+      const row = parseInt(parts[1] ?? "0", 10);
+      const col = parseInt(parts[2] ?? "0", 10);
+      const { x, y } = this.tileToScreen(col, row);
+
+      const overlay = this.add
+        .image(x, y, overlayKey)
+        .setOrigin(0.5, 0.5)
+        .setDepth(row + col + 0.8);
+
+      this.overlays.set(parcelId, overlay);
     }
   }
 
@@ -92,6 +148,8 @@ export class GameScene extends Phaser.Scene {
     return "residential";
   }
 
+  // --- Coordinate conversion ---
+
   private tileToScreen(col: number, row: number): { x: number; y: number } {
     return {
       x: (col - row) * TILE_HALF_W,
@@ -102,12 +160,13 @@ export class GameScene extends Phaser.Scene {
   private screenToTile(screenX: number, screenY: number): { col: number; row: number } | null {
     try {
       const worldPoint = this.cameras.main.getWorldPoint(screenX, screenY);
-      const col = Math.floor(
-        (worldPoint.x / TILE_HALF_W + worldPoint.y / TILE_HALF_H) / 2,
-      );
-      const row = Math.floor(
-        (worldPoint.y / TILE_HALF_H - worldPoint.x / TILE_HALF_W) / 2,
-      );
+
+      // Offset by half-tile to center the hit detection on the diamond
+      const wx = worldPoint.x;
+      const wy = worldPoint.y - TILE_HALF_H / 2;
+
+      const col = Math.floor((wx / TILE_HALF_W + wy / TILE_HALF_H) / 2 + 0.5);
+      const row = Math.floor((wy / TILE_HALF_H - wx / TILE_HALF_W) / 2 + 0.5);
 
       if (col >= 0 && col < this.mapCols && row >= 0 && row < this.mapRows) {
         return { col, row };
@@ -117,6 +176,8 @@ export class GameScene extends Phaser.Scene {
     }
     return null;
   }
+
+  // --- Camera ---
 
   private setupCamera(): void {
     const cam = this.cameras.main;
@@ -134,8 +195,20 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
+  private toggleView(): void {
+    this.isOverview = !this.isOverview;
+    const targetZoom = this.isOverview ? ZOOM_OVERVIEW : ZOOM_STREET;
+    this.cameras.main.setZoom(targetZoom);
+    eventBus.emit("CAMERA_MOVED", {
+      x: this.cameras.main.scrollX,
+      y: this.cameras.main.scrollY,
+      zoom: targetZoom,
+    });
+  }
+
+  // --- Input ---
+
   private setupInput(): void {
-    // Drag to pan
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       this.isDragging = false;
       this.dragStart = { x: pointer.x, y: pointer.y };
@@ -175,7 +248,6 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
-    // Zoom with scroll wheel
     this.input.on(
       "wheel",
       (
@@ -194,7 +266,6 @@ export class GameScene extends Phaser.Scene {
       },
     );
 
-    // Arrow keys to pan
     const cursors = this.input.keyboard?.createCursorKeys();
     if (cursors) {
       this.events.on("update", () => {
@@ -207,23 +278,11 @@ export class GameScene extends Phaser.Scene {
       });
     }
 
-    // M key: toggle street / overview
     this.input.keyboard?.on("keydown-M", () => this.toggleView());
-
-    // Listen for toggle from React UI
     eventBus.on("TOGGLE_MAP_VIEW", () => this.toggleView());
   }
 
-  private toggleView(): void {
-    this.isOverview = !this.isOverview;
-    const targetZoom = this.isOverview ? ZOOM_OVERVIEW : ZOOM_STREET;
-    this.cameras.main.setZoom(targetZoom);
-    eventBus.emit("CAMERA_MOVED", {
-      x: this.cameras.main.scrollX,
-      y: this.cameras.main.scrollY,
-      zoom: targetZoom,
-    });
-  }
+  // --- Tile selection ---
 
   private selectTile(col: number, row: number, tileInfo: TileInfo): void {
     const { x, y } = this.tileToScreen(col, row);
@@ -232,9 +291,7 @@ export class GameScene extends Phaser.Scene {
       this.highlightTile.setPosition(x, y).setVisible(true);
     }
 
-    // Center camera on selected tile
     this.cameras.main.centerOn(x, y);
-
     useGameStore.getState().selectProperty(tileInfo.parcelId);
     eventBus.emit("TILE_SELECTED", {
       parcelId: tileInfo.parcelId ?? "",
@@ -250,6 +307,8 @@ export class GameScene extends Phaser.Scene {
     useGameStore.getState().selectProperty(null);
     eventBus.emit("TILE_DESELECTED");
   }
+
+  // --- Event listeners ---
 
   private setupEventListeners(): void {
     eventBus.on("CENTER_ON_PROPERTY", ({ propertyId }) => {
