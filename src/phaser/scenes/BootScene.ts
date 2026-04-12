@@ -1,13 +1,8 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
     super({ key: "BootScene" });
-  }
-
-  preload(): void {
-    // Minimal assets for the loading screen
-    this.load.setPath("assets/");
   }
 
   create(): void {
@@ -22,14 +17,14 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(width / 2, height / 2 + 20, "Loading...", {
+      .text(width / 2, height / 2 + 20, "Cargando...", {
         fontFamily: '"Press Start 2P"',
         fontSize: "12px",
         color: "#ffffff",
       })
       .setOrigin(0.5);
 
-    this.time.delayedCall(500, () => {
+    this.time.delayedCall(300, () => {
       this.scene.start("PreloadScene");
     });
   }

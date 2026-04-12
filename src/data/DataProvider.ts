@@ -1,6 +1,30 @@
 import type { PropertyEntity } from "@game/entities/PropertyEntity";
 import type { GameMode } from "@game/state/GameStore";
 import { createVacantProperty, type ZoneType } from "@game/entities/PropertyEntity";
+import type { ScenarioData, ZoneConfig, SectorConfig, ColoniaConfig } from "./ScenarioTypes";
+import scenarioJson from "./scenarios/playa-del-carmen.json";
+import { seededRandom } from "@utils/math";
+
+// Cast the imported JSON to our typed interface
+const scenario = scenarioJson as unknown as ScenarioData;
+
+export interface TileInfo {
+  col: number;
+  row: number;
+  tileType: string;
+  zoneId: string;
+  zoneName: string;
+  sectorId: string;
+  sectorName: string;
+  coloniaName: string;
+  color: string;
+  buildable: boolean;
+  isSpecialTile: boolean;
+  specialTileId: string | null;
+  specialTileName: string | null;
+  parcelId: string | null;
+  isDeveloped: boolean;
+}
 
 export interface ScenarioConfig {
   id: string;
@@ -13,81 +37,280 @@ export interface ScenarioConfig {
 export interface IDataProvider {
   getScenario(): ScenarioConfig;
   getProperties(): Record<string, PropertyEntity>;
+  getTileMap(): TileInfo[][];
+  getScenarioData(): ScenarioData;
 }
 
-class ArcadeProvider implements IDataProvider {
+/**
+ * Find which zone a column belongs to.
+ */
+function findZone(col: number, _row: number, sector: SectorConfig | null): ZoneConfig | null {
+  // Check if sector has a zone override for this column range
+  if (sector?.zoneOverride) {
+    const [oMin, oMax] = sector.zoneOverride.colRange;
+    if (col >= oMin && col <= oMax) {
+      return sector.zoneOverride.replacementZone;
+    }
+  }
+
+  for (const zone of scenario.zones) {
+    const [min, max] = zone.colRange;
+    if (col >= min && col <= max) return zone;
+  }
+  return null;
+}
+
+/**
+ * Find which sector a row belongs to.
+ */
+function findSector(row: number): SectorConfig | null {
+  for (const sector of scenario.sectors) {
+    const [min, max] = sector.rowRange;
+    if (row >= min && row <= max) return sector;
+  }
+  return null;
+}
+
+/**
+ * Find which colonia a tile belongs to.
+ */
+function findColonia(col: number, row: number, sector: SectorConfig | null): ColoniaConfig | null {
+  if (!sector) return null;
+
+  for (const colonia of scenario.colonias) {
+    if (!colonia.sectors.includes(sector.id)) continue;
+    const [cMin, cMax] = colonia.colRange;
+    if (col < cMin || col > cMax) continue;
+
+    if (colonia.rowRange) {
+      const [rMin, rMax] = colonia.rowRange;
+      if (row < rMin || row > rMax) continue;
+    }
+
+    return colonia;
+  }
+  return null;
+}
+
+/**
+ * Check if a tile is a special tile (e.g., ferry terminal).
+ */
+function findSpecialTile(col: number, row: number): { id: string; name: string } | null {
+  for (const sector of scenario.sectors) {
+    if (!sector.specialTiles) continue;
+    for (const st of sector.specialTiles) {
+      const [cMin, cMax] = st.colRange;
+      const [rMin, rMax] = st.rowRange;
+      if (col >= cMin && col <= cMax && row >= rMin && row <= rMax) {
+        return { id: st.id, name: st.name };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Get the effective developed percentage for a zone in a sector.
+ */
+function getDevelopedPct(zone: ZoneConfig, sector: SectorConfig | null): number {
+  if (sector?.developedPctOverride?.[zone.id] !== undefined) {
+    return sector.developedPctOverride[zone.id]!;
+  }
+  return zone.developedPct ?? 0;
+}
+
+/**
+ * Get effective land price considering sector multiplier and overrides.
+ */
+function getLandPrice(zone: ZoneConfig, sector: SectorConfig | null): number {
+  const basePrice = sector?.priceOverride?.["land"] ?? zone.priceRange?.["land"] ?? 0;
+  const multiplier = sector?.multiplier ?? 1.0;
+  return Math.round(basePrice * multiplier);
+}
+
+/**
+ * Map zone type to a ZoneType for PropertyEntity.
+ */
+function zoneTypeToPropertyZone(zoneType: string): ZoneType {
+  const mapping: Record<string, ZoneType> = {
+    residential: "residential",
+    commercial: "commercial",
+    hotel: "hotel",
+    mixed: "mixed",
+  };
+  return mapping[zoneType] ?? "residential";
+}
+
+/**
+ * Street names for flavor — placed on road rows.
+ */
+const STREET_NAMES: Record<number, string> = {
+  7: "Calle 38",
+  8: "Calle 38",
+  15: "Av. Constituyentes",
+  16: "Av. Constituyentes",
+  23: "Acceso Playacar",
+  24: "Acceso Playacar",
+};
+
+class ScenarioProvider implements IDataProvider {
+  private tileMap: TileInfo[][] | null = null;
+  private properties: Record<string, PropertyEntity> | null = null;
+  private seed: number;
+
+  constructor(seed: number = 42) {
+    this.seed = seed;
+  }
+
   getScenario(): ScenarioConfig {
+    const s = scenario.scenario;
     return {
-      id: "playa-del-carmen-5ta",
-      name: "Playa del Carmen — 5ta Avenida",
-      description: "El corazon turistico de la Riviera Maya",
-      mapCols: 20,
-      mapRows: 20,
+      id: s.id,
+      name: s.name,
+      description: s.description,
+      mapCols: s.mapCols,
+      mapRows: s.mapRows,
     };
   }
 
+  getScenarioData(): ScenarioData {
+    return scenario;
+  }
+
+  getTileMap(): TileInfo[][] {
+    if (this.tileMap) return this.tileMap;
+    this.buildMap();
+    return this.tileMap!;
+  }
+
   getProperties(): Record<string, PropertyEntity> {
-    const properties: Record<string, PropertyEntity> = {};
+    if (this.properties) return this.properties;
+    this.buildMap();
+    return this.properties!;
+  }
 
-    const zones: Array<{
-      colRange: [number, number];
-      zone: ZoneType;
-      baseValue: number;
-    }> = [
-      { colRange: [0, 4], zone: "residential", baseValue: 150_000 },
-      { colRange: [5, 8], zone: "commercial", baseValue: 350_000 },
-      { colRange: [11, 14], zone: "tourist", baseValue: 500_000 },
-      { colRange: [15, 16], zone: "hotel", baseValue: 800_000 },
-    ];
+  private buildMap(): void {
+    const { mapCols, mapRows } = scenario.scenario;
+    const rand = seededRandom(this.seed);
+    const tiles: TileInfo[][] = [];
+    const props: Record<string, PropertyEntity> = {};
 
-    for (let row = 0; row < 20; row++) {
-      for (let col = 0; col < 20; col++) {
-        // Skip roads, beach, and water
-        if (col === 9 || col === 10) continue;
-        if (row % 4 === 0) continue;
-        if (col >= 17) continue;
+    for (let row = 0; row < mapRows; row++) {
+      tiles[row] = [];
+      for (let col = 0; col < mapCols; col++) {
+        const sector = findSector(row);
+        const zone = findZone(col, row, sector);
+        const colonia = findColonia(col, row, sector);
+        const specialTile = findSpecialTile(col, row);
 
-        const parcelId = `parcel-${row}-${col}`;
-        const zoneInfo = zones.find(
-          (z) => col >= z.colRange[0] && col <= z.colRange[1],
-        );
+        // Determine if this tile is a road
+        const isRoad =
+          sector?.type === "road" ||
+          zone?.type === "road" ||
+          zone?.type === "road_special";
 
-        if (!zoneInfo) continue;
+        // Determine if buildable
+        const isBuildable =
+          !isRoad &&
+          zone?.buildable !== false &&
+          !specialTile &&
+          zone?.type !== "water" &&
+          zone?.type !== "beach";
 
-        const beachDistance = Math.max(0, 17 - col);
-        const beachMultiplier = 1 + Math.max(0, (10 - beachDistance) * 0.08);
-        const baseValue = Math.round(zoneInfo.baseValue * beachMultiplier);
+        // Determine tile type for rendering
+        let tileType = zone?.type ?? "water";
+        if (isRoad) {
+          tileType = zone?.type === "road_special" ? "road_special" : "road";
+        }
+        if (specialTile) tileType = "infrastructure";
 
-        const streetNames = [
-          "", "Calle 1", "", "", "Calle 2",
-          "", "Calle 4", "", "", "",
-          "", "", "Calle 6", "", "",
-          "", "Calle 8", "", "", "Calle 10",
-        ];
-        const streetName = streetNames[row] ?? "";
-        const name = streetName
-          ? `Lote ${col} — ${streetName}`
-          : `Lote ${row}-${col}`;
+        // Determine if this parcel is developed or vacant
+        const developedPct = zone ? getDevelopedPct(zone, sector) : 0;
+        const isDeveloped = isBuildable && rand() * 100 < developedPct;
 
-        properties[parcelId] = createVacantProperty(
+        const parcelId = isBuildable ? `parcel-${row}-${col}` : null;
+
+        tiles[row]![col] = {
+          col,
+          row,
+          tileType,
+          zoneId: zone?.id ?? "unknown",
+          zoneName: zone?.name ?? "Desconocido",
+          sectorId: sector?.id ?? "unknown",
+          sectorName: sector?.name ?? STREET_NAMES[row] ?? "Desconocido",
+          coloniaName: colonia?.name ?? zone?.name ?? "",
+          color: zone?.color ?? "#1a6b8a",
+          buildable: isBuildable,
+          isSpecialTile: specialTile !== null,
+          specialTileId: specialTile?.id ?? null,
+          specialTileName: specialTile?.name ?? null,
           parcelId,
-          parcelId,
-          name,
-          zoneInfo.zone,
-          beachDistance,
-          baseValue,
-        );
+          isDeveloped,
+        };
+
+        // Create property entity for buildable tiles
+        if (parcelId && zone) {
+          const landPrice = getLandPrice(zone, sector);
+          const beachDist = Math.max(0, 28 - col);
+          const propertyZone = zoneTypeToPropertyZone(zone.type);
+
+          const name = colonia
+            ? `${colonia.name} — Lote ${col}`
+            : `${zone.name} — Lote ${row}-${col}`;
+
+          const prop = createVacantProperty(
+            parcelId,
+            parcelId,
+            name,
+            propertyZone,
+            beachDist,
+            landPrice,
+          );
+
+          // If tile is "developed", mark as existing building that can be purchased
+          if (isDeveloped) {
+            const fallbackType: PropertyEntity["type"] = propertyZone === "tourist" ? "hotel" : propertyZone;
+            const availableTypes = zone.buildOptions?.length
+              ? zone.buildOptions as Array<PropertyEntity["type"]>
+              : [fallbackType];
+            const buildType = availableTypes[Math.floor(rand() * availableTypes.length)] ?? "residential";
+
+            const constructionCost = landPrice * (0.8 + rand() * 0.6);
+            const totalValue = landPrice + constructionCost;
+            const floors = buildType === "hotel" ? 4 + Math.floor(rand() * 4) : 2 + Math.floor(rand() * 4);
+            const units = buildType === "hotel" ? floors * 5 : floors * 2;
+            const rentalYield = zone.rentalYield?.shortTerm ?? zone.rentalYield?.longTerm ?? 0.06;
+
+            props[parcelId] = {
+              ...prop,
+              type: buildType,
+              status: "completed",
+              ownerId: null, // Existing buildings owned by "the market" — buyable
+              floors,
+              units,
+              constructionCost: Math.round(constructionCost),
+              constructionProgress: 100,
+              constructionTimeRemaining: 0,
+              currentMarketValue: Math.round(totalValue),
+              monthlyRentalIncome: Math.round(totalValue * rentalYield / 12),
+              occupancyRate: 0.5 + rand() * 0.35,
+            };
+          } else {
+            props[parcelId] = prop;
+          }
+        }
       }
     }
 
-    return properties;
+    this.tileMap = tiles;
+    this.properties = props;
   }
 }
 
-export function createDataProvider(mode: GameMode): IDataProvider {
+export function createDataProvider(mode: GameMode, seed: number = 42): IDataProvider {
   if (mode === "simulation") {
-    // Simulation mode will use Supabase — for now fallback to arcade
-    return new ArcadeProvider();
+    // Simulation mode will use Supabase — fallback to arcade for now
+    return new ScenarioProvider(seed);
   }
-  return new ArcadeProvider();
+  return new ScenarioProvider(seed);
 }

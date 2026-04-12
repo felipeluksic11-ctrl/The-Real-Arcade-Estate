@@ -1,5 +1,7 @@
 import { useGameStore } from "@game/state/GameStore";
 import { eventBus } from "@game/events/EventSystem";
+import { BuildPanel } from "./BuildPanel";
+import scenarioJson from "@data/scenarios/playa-del-carmen.json";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("es-MX", {
@@ -7,6 +9,31 @@ function formatCurrency(amount: number): string {
     currency: "MXN",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+/** Light lookup of zone/sector names from parcel coordinates */
+function lookupLocation(parcelId: string): { zoneName: string; sectorName: string } {
+  const parts = parcelId.split("-");
+  const row = parseInt(parts[1] ?? "0", 10);
+  const col = parseInt(parts[2] ?? "0", 10);
+
+  let zoneName = "";
+  for (const zone of (scenarioJson as { zones: Array<{ name: string; colRange: number[] }> }).zones) {
+    if (col >= zone.colRange[0]! && col <= zone.colRange[1]!) {
+      zoneName = zone.name;
+      break;
+    }
+  }
+
+  let sectorName = "";
+  for (const sector of (scenarioJson as { sectors: Array<{ name: string; rowRange: number[] }> }).sectors) {
+    if (row >= sector.rowRange[0]! && row <= sector.rowRange[1]!) {
+      sectorName = sector.name;
+      break;
+    }
+  }
+
+  return { zoneName, sectorName };
 }
 
 export function PropertyPanel() {
@@ -23,6 +50,7 @@ export function PropertyPanel() {
   const property = properties[selectedPropertyId];
   if (!property) return null;
 
+  const location = lookupLocation(property.parcelId);
   const isOwned = property.ownerId === player.id;
   const canAfford = player.cash >= property.currentMarketValue;
   const canBuy =
@@ -70,33 +98,42 @@ export function PropertyPanel() {
     mixed: "Mixta",
   };
 
+  const statusLabels: Record<string, string> = {
+    vacant: "TERRENO",
+    completed: "EDIFICIO",
+    under_construction: "EN OBRA",
+    for_sale: "EN VENTA",
+    rented: "RENTADO",
+    sold: "COMPRADO",
+  };
+
   return (
     <div className="absolute right-4 top-20 bottom-4 w-80 z-40
                     bg-game-panel/95 border border-game-border rounded-lg
                     backdrop-blur-sm overflow-y-auto pointer-events-auto">
       <div className="p-4">
         {/* Header */}
-        <div className="flex justify-between items-start mb-4">
+        <div className="flex justify-between items-start mb-3">
           <div>
             <h3 className="font-game text-sm text-game-accent mb-1">
               {property.name}
             </h3>
-            <span className="text-xs text-gray-500">
-              {property.parcelId}
-            </span>
+            <div className="text-xs text-gray-400">{location.zoneName}</div>
+            <div className="text-xs text-gray-600">{location.sectorName}</div>
           </div>
           <button
+            type="button"
             onClick={() => useGameStore.getState().selectProperty(null)}
-            className="text-gray-500 hover:text-white text-lg"
+            className="text-gray-500 hover:text-white text-lg leading-none"
           >
             x
           </button>
         </div>
 
-        {/* Status */}
-        <div className="flex gap-2 mb-4">
+        {/* Status badges */}
+        <div className="flex gap-2 mb-4 flex-wrap">
           <span className="px-2 py-1 bg-game-bg rounded text-xs text-game-gold">
-            {property.status.toUpperCase()}
+            {statusLabels[property.status] ?? property.status.toUpperCase()}
           </span>
           <span className="px-2 py-1 bg-game-bg rounded text-xs text-gray-400">
             {zoneLabels[property.zone] ?? property.zone}
@@ -121,6 +158,39 @@ export function PropertyPanel() {
             <span className="text-sm text-gray-400">Tipo</span>
             <span className="text-sm text-white">{property.type}</span>
           </div>
+          {property.floors > 0 && (
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-400">Pisos / Unidades</span>
+              <span className="text-sm text-white">
+                {property.floors} / {property.units}
+              </span>
+            </div>
+          )}
+          {property.status === "under_construction" && (
+            <div>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="text-gray-400">Construccion</span>
+                <span className="text-white">{property.constructionProgress}%</span>
+              </div>
+              <div className="h-1.5 bg-game-bg rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-game-accent rounded-full"
+                  style={{ width: `${property.constructionProgress}%` }}
+                />
+              </div>
+              <div className="text-xs text-gray-500 mt-1">
+                {property.constructionTimeRemaining} meses restantes
+              </div>
+            </div>
+          )}
+          {property.occupancyRate > 0 && (
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-400">Ocupacion</span>
+              <span className="text-sm text-white">
+                {Math.round(property.occupancyRate * 100)}%
+              </span>
+            </div>
+          )}
           {property.monthlyRentalIncome > 0 && (
             <div className="flex justify-between">
               <span className="text-sm text-gray-400">Renta mensual</span>
@@ -143,6 +213,7 @@ export function PropertyPanel() {
         <div className="space-y-2">
           {canBuy && (
             <button
+              type="button"
               onClick={handleBuy}
               className="w-full py-2 bg-game-accent text-game-bg font-game
                          text-xs rounded hover:bg-game-gold transition-colors"
@@ -159,6 +230,7 @@ export function PropertyPanel() {
           )}
           {canSell && (
             <button
+              type="button"
               onClick={handleSell}
               className="w-full py-2 bg-game-success text-game-bg font-game
                          text-xs rounded hover:bg-green-400 transition-colors"
@@ -171,12 +243,10 @@ export function PropertyPanel() {
               Sin acciones restantes
             </div>
           )}
-          {property.ownerId !== null && !isOwned && (
-            <div className="text-center text-xs text-gray-500 py-2">
-              Propiedad de otro jugador
-            </div>
-          )}
         </div>
+
+        {/* Build options for owned vacant land */}
+        <BuildPanel />
 
         {/* Value history */}
         {property.valueHistory.length > 1 && (

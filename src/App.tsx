@@ -1,18 +1,18 @@
-import { PhaserGame } from "@phaser/PhaserGame";
+import { ErrorBoundary } from "@ui/ErrorBoundary";
 import { MainMenu } from "@ui/screens/MainMenu";
+import { GameOver } from "@ui/screens/GameOver";
 import { GameHUD } from "@ui/panels/GameHUD";
 import { PropertyPanel } from "@ui/panels/PropertyPanel";
+import { EventToast } from "@ui/panels/EventToast";
 
 export function App() {
   return (
-    <div className="relative w-full h-full bg-game-bg">
-      {/* Phaser canvas layer */}
-      <PhaserGame />
-
-      {/* React UI overlay */}
+    <ErrorBoundary>
       <MainMenu />
       <GameHUD />
       <PropertyPanel />
-    </div>
+      <EventToast />
+      <GameOver />
+    </ErrorBoundary>
   );
 }

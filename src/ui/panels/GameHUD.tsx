@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { useGameStore } from "@game/state/GameStore";
+import { eventBus } from "@game/events/EventSystem";
+import { resolveTurn } from "@game/economy/TurnResolver";
 
 function formatCurrency(amount: number): string {
   if (amount >= 1_000_000) {
@@ -18,7 +21,6 @@ export function GameHUD() {
   const actionsRemaining = useGameStore((s) => s.actionsRemaining);
   const market = useGameStore((s) => s.market);
   const subphase = useGameStore((s) => s.subphase);
-  const advanceTurn = useGameStore((s) => s.advanceTurn);
 
   if (phase !== "gameplay" || !player) return null;
 
@@ -82,25 +84,55 @@ export function GameHUD() {
             </div>
           </div>
           <button
-            onClick={advanceTurn}
+            onClick={() => {
+              if (currentTurn >= maxTurns) {
+                useGameStore.getState().setPhase("game_over");
+              } else {
+                resolveTurn();
+              }
+            }}
             disabled={subphase !== "planning" && actionsRemaining > 0}
             className="mt-2 px-4 py-1 bg-game-accent text-game-bg font-game
                        text-xs rounded hover:bg-game-gold transition-colors
                        disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            SIGUIENTE MES
+            {currentTurn >= maxTurns ? "VER RESULTADOS" : "SIGUIENTE MES"}
           </button>
         </div>
 
-        {/* Market multiplier */}
-        <div className="bg-game-panel/90 border border-game-border rounded-lg
-                        p-3 pointer-events-auto backdrop-blur-sm">
-          <span className="text-xs text-gray-500">Multiplicador</span>
-          <p className={`font-game text-lg ${market.cycleMultiplier >= 1 ? "text-game-success" : "text-game-danger"}`}>
-            x{market.cycleMultiplier.toFixed(2)}
-          </p>
+        {/* Market multiplier + view toggle */}
+        <div className="flex flex-col gap-2 items-end">
+          <div className="bg-game-panel/90 border border-game-border rounded-lg
+                          p-3 pointer-events-auto backdrop-blur-sm">
+            <span className="text-xs text-gray-500">Multiplicador</span>
+            <p className={`font-game text-lg ${market.cycleMultiplier >= 1 ? "text-game-success" : "text-game-danger"}`}>
+              x{market.cycleMultiplier.toFixed(2)}
+            </p>
+          </div>
+          <ViewToggle />
         </div>
       </div>
     </div>
+  );
+}
+
+function ViewToggle() {
+  const [isOverview, setIsOverview] = useState(false);
+
+  const toggle = () => {
+    setIsOverview((v) => !v);
+    eventBus.emit("TOGGLE_MAP_VIEW");
+  };
+
+  return (
+    <button
+      onClick={toggle}
+      className="bg-game-panel/90 border border-game-border rounded-lg
+                 px-3 py-2 pointer-events-auto backdrop-blur-sm
+                 hover:border-game-accent transition-colors text-xs text-gray-400"
+      title="Tecla M para alternar"
+    >
+      {isOverview ? "CALLE" : "MAPA"} <span className="text-gray-600 ml-1">[M]</span>
+    </button>
   );
 }

@@ -11,7 +11,10 @@
     <title>The Real Arcade Estate</title>
   </head>
   <body class="bg-game-bg text-white font-ui">
-    <div id="root"></div>
+    <!-- Phaser canvas lives here — outside React -->
+    <div id="phaser-container" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;"></div>
+    <!-- React UI overlay -->
+    <div id="root" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:10;pointer-events:none;"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

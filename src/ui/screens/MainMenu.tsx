@@ -17,10 +17,11 @@ export function MainMenu() {
     setProperties(properties);
     startGame(role, mode, "Jugador 1");
     eventBus.emit("GAME_START", { role, mode });
+    eventBus.emit("PHASE_CHANGED", { phase: "gameplay" });
   };
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-game-bg/95">
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-game-bg/95 pointer-events-auto">
       <div className="max-w-2xl w-full px-8">
         <h1 className="font-game text-2xl text-game-accent text-center mb-2">
           THE REAL ARCADE

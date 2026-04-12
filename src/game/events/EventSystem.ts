@@ -32,6 +32,9 @@ export type GameEvents = {
   // Property
   PROPERTY_UPDATED: PropertyEntity;
   CONSTRUCTION_PROGRESS: { propertyId: string; progress: number };
+
+  // UI
+  TOGGLE_MAP_VIEW: void;
 };
 
 export const eventBus = mitt<GameEvents>();
