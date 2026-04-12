@@ -2,6 +2,7 @@ import { useGameStore } from "@game/state/GameStore";
 import { eventBus } from "@game/events/EventSystem";
 import { BuildPanel } from "./BuildPanel";
 import scenarioJson from "@data/scenarios/playa-del-carmen.json";
+import { findPoiAtTile, findPoisNearTile } from "@data/PoiMapper";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("es-MX", {
@@ -51,6 +52,16 @@ export function PropertyPanel() {
   if (!property) return null;
 
   const location = lookupLocation(property.parcelId);
+
+  // Real-world POI data
+  const parts = property.parcelId.split("-");
+  const tileRow = parseInt(parts[1] ?? "0", 10);
+  const tileCol = parseInt(parts[2] ?? "0", 10);
+  const poi = findPoiAtTile(tileCol, tileRow);
+  const nearbyPois = findPoisNearTile(tileCol, tileRow, 2).filter(
+    (p) => p.name !== poi?.name,
+  ).slice(0, 4);
+
   const isOwned = property.ownerId === player.id;
   const canAfford = player.cash >= property.currentMarketValue;
   const canBuy =
@@ -244,6 +255,28 @@ export function PropertyPanel() {
             </div>
           )}
         </div>
+
+        {/* Real-world POI info */}
+        {poi && (
+          <div className="mb-4 p-2 bg-game-bg rounded">
+            <div className="text-xs text-game-accent font-game mb-1">NEGOCIO REAL</div>
+            <div className="text-sm text-white">{poi.name}</div>
+            <div className="text-xs text-gray-500">{poi.detail}</div>
+          </div>
+        )}
+
+        {nearbyPois.length > 0 && (
+          <div className="mb-4">
+            <div className="text-xs text-gray-500 mb-1">CERCA DE AQUI</div>
+            <div className="space-y-0.5">
+              {nearbyPois.map((p) => (
+                <div key={`${p.col}-${p.row}-${p.name}`} className="text-xs text-gray-400">
+                  {p.name} <span className="text-gray-600">— {p.detail}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Build options for owned vacant land */}
         <BuildPanel />

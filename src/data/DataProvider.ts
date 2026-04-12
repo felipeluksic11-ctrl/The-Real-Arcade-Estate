@@ -4,6 +4,7 @@ import { createVacantProperty, type ZoneType } from "@game/entities/PropertyEnti
 import type { ScenarioData, ZoneConfig, SectorConfig, ColoniaConfig } from "./ScenarioTypes";
 import scenarioJson from "./scenarios/playa-del-carmen.json";
 import { seededRandom } from "@utils/math";
+import { findPoiAtTile } from "./PoiMapper";
 
 // Cast the imported JSON to our typed interface
 const scenario = scenarioJson as unknown as ScenarioData;
@@ -254,9 +255,13 @@ class ScenarioProvider implements IDataProvider {
           const beachDist = Math.max(0, 28 - col);
           const propertyZone = zoneTypeToPropertyZone(zone.type);
 
-          const name = colonia
-            ? `${colonia.name} — Lote ${col}`
-            : `${zone.name} — Lote ${row}-${col}`;
+          // Use real POI name if available
+          const poi = findPoiAtTile(col, row);
+          const name = poi
+            ? poi.name
+            : colonia
+              ? `${colonia.name} — Lote ${col}`
+              : `${zone.name} — Lote ${row}-${col}`;
 
           const prop = createVacantProperty(
             parcelId,
@@ -269,11 +274,25 @@ class ScenarioProvider implements IDataProvider {
 
           // If tile is "developed", mark as existing building that can be purchased
           if (isDeveloped) {
-            const fallbackType: PropertyEntity["type"] = propertyZone === "tourist" ? "hotel" : propertyZone;
-            const availableTypes = zone.buildOptions?.length
-              ? zone.buildOptions as Array<PropertyEntity["type"]>
-              : [fallbackType];
-            const buildType = availableTypes[Math.floor(rand() * availableTypes.length)] ?? "residential";
+            // Derive building type from POI if available
+            let buildType: PropertyEntity["type"];
+            if (poi) {
+              const poiTypeMap: Record<string, PropertyEntity["type"]> = {
+                hotel: "hotel",
+                restaurant: "commercial",
+                bar: "commercial",
+                shop: "commercial",
+                service: "commercial",
+                landmark: "mixed",
+              };
+              buildType = poiTypeMap[poi.category] ?? "commercial";
+            } else {
+              const fallbackType: PropertyEntity["type"] = propertyZone === "tourist" ? "hotel" : propertyZone;
+              const availableTypes = zone.buildOptions?.length
+                ? zone.buildOptions as Array<PropertyEntity["type"]>
+                : [fallbackType];
+              buildType = availableTypes[Math.floor(rand() * availableTypes.length)] ?? "residential";
+            }
 
             const constructionCost = landPrice * (0.8 + rand() * 0.6);
             const totalValue = landPrice + constructionCost;
