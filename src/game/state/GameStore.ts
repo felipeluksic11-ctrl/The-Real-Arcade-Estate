@@ -36,9 +36,11 @@ export interface GameState {
   market: MarketState;
   properties: Record<string, PropertyEntity>;
   selectedPropertyId: string | null;
+  isResolving: boolean;
 
   setPhase: (phase: GamePhase) => void;
   setSubphase: (subphase: GameplaySubphase) => void;
+  setResolving: (v: boolean) => void;
   startGame: (role: RoleType, mode: GameMode, playerName: string) => void;
   selectProperty: (id: string | null) => void;
   updateProperty: (id: string, updates: Partial<PropertyEntity>) => void;
@@ -68,10 +70,12 @@ export const useGameStore = create<GameState>((set) => ({
   player: null,
   market: { ...DEFAULT_MARKET },
   properties: {},
+  isResolving: false,
   selectedPropertyId: null,
 
   setPhase: (phase) => set({ phase }),
   setSubphase: (subphase) => set({ subphase }),
+  setResolving: (v) => set({ isResolving: v }),
 
   startGame: (role, mode, playerName) =>
     set({
@@ -156,6 +160,7 @@ export const useGameStore = create<GameState>((set) => ({
       player: null,
       properties: {},
       selectedPropertyId: null,
+      isResolving: false,
       market: { ...DEFAULT_MARKET },
     }),
 }));

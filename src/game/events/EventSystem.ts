@@ -33,6 +33,10 @@ export type GameEvents = {
   PROPERTY_UPDATED: PropertyEntity;
   CONSTRUCTION_PROGRESS: { propertyId: string; progress: number };
 
+  // Turn resolution steps
+  TURN_STEP: { step: "construction" | "market" | "events" | "income"; label: string };
+  TURN_SUMMARY: { rentalIncome: number; portfolioDelta: number; constructionCompleted: string[]; eventTitle: string | null };
+
   // UI
   TOGGLE_MAP_VIEW: void;
 };

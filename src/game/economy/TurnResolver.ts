@@ -6,24 +6,61 @@ import { rollEvent, applyEventEffect } from "./GameEvents";
 import { advanceConstruction } from "./Construction";
 import { seededRandom } from "@utils/math";
 
+const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 /**
  * Resolves everything that happens when the player ends their turn.
- * Orchestrates: construction → market tick → revaluation → events → rental income → next turn.
+ * Now async with pacing — each step emits a TURN_STEP event so the UI
+ * can show progress, and delays between steps create rhythm.
  */
-export function resolveTurn(): void {
-  const state = useGameStore.getState();
-  const turn = state.currentTurn;
+export async function resolveTurn(): Promise<void> {
+  const store = useGameStore.getState();
+  if (store.isResolving) return; // Prevent double-click
+
+  useGameStore.getState().setResolving(true);
+  const turn = store.currentTurn;
   const rand = seededRandom(turn * 7919 + 31);
 
-  // 1. Advance construction on owned properties
-  const afterConstruction = advanceConstruction(state.properties, state.player?.id ?? "");
+  // Track summary data
+  const constructionCompleted: string[] = [];
+  let rentalIncome = 0;
+  let portfolioBefore = 0;
+  let portfolioAfter = 0;
+
+  // Calculate portfolio value before
+  if (store.player) {
+    for (const prop of Object.values(store.properties)) {
+      if (prop.ownerId === store.player.id) {
+        portfolioBefore += prop.currentMarketValue;
+      }
+    }
+  }
+
+  // --- Step 1: Construction ---
+  eventBus.emit("TURN_STEP", { step: "construction", label: "Avanzando construccion..." });
+  await delay(400);
+
+  const beforeConstruction = useGameStore.getState().properties;
+  const afterConstruction = advanceConstruction(beforeConstruction, store.player?.id ?? "");
+
+  // Detect completions
+  for (const [id, prop] of Object.entries(afterConstruction)) {
+    const before = beforeConstruction[id];
+    if (before?.status === "under_construction" && prop.status === "completed") {
+      constructionCompleted.push(prop.name);
+    }
+  }
   useGameStore.getState().setProperties(afterConstruction);
 
-  // 2. Tick the market cycle
-  const newMarket = tickMarket(state.market, rand());
+  // --- Step 2: Market ---
+  eventBus.emit("TURN_STEP", { step: "market", label: "Ajustando mercado..." });
+  await delay(500);
+
+  const currentMarket = useGameStore.getState().market;
+  const newMarket = tickMarket(currentMarket, rand());
   useGameStore.getState().updateMarket(newMarket);
 
-  if (newMarket.cyclePhase !== state.market.cyclePhase) {
+  if (newMarket.cyclePhase !== currentMarket.cyclePhase) {
     eventBus.emit("MARKET_EVENT", {
       eventId: `cycle-${turn}`,
       title: `Mercado: ${phaseLabel(newMarket.cyclePhase)}`,
@@ -31,13 +68,18 @@ export function resolveTurn(): void {
     });
   }
 
-  // 3. Revalue all properties
+  // Revalue all properties
   const revalued = revalueAllProperties(afterConstruction, newMarket, turn + 1, rand);
   useGameStore.getState().setProperties(revalued);
 
-  // 4. Roll for random event
+  // --- Step 3: Events ---
   const event = rollEvent(turn, rand());
+  let eventTitle: string | null = null;
+
   if (event) {
+    eventBus.emit("TURN_STEP", { step: "events", label: "Eventos..." });
+    await delay(600);
+
     const afterEvent = applyEventEffect(event, revalued, newMarket);
     useGameStore.getState().setProperties(afterEvent.properties);
     if (afterEvent.marketDelta) {
@@ -48,25 +90,45 @@ export function resolveTurn(): void {
       title: event.title,
       description: event.description,
     });
+    eventTitle = event.title;
   }
 
-  // 5. Collect rental income
-  if (state.player) {
+  // --- Step 4: Income ---
+  eventBus.emit("TURN_STEP", { step: "income", label: "Recaudando renta..." });
+  await delay(400);
+
+  const currentPlayer = useGameStore.getState().player;
+  if (currentPlayer) {
     const currentProperties = useGameStore.getState().properties;
-    let rentalIncome = 0;
     for (const prop of Object.values(currentProperties)) {
-      if (prop.ownerId === state.player.id && prop.monthlyRentalIncome > 0) {
+      if (prop.ownerId === currentPlayer.id && prop.monthlyRentalIncome > 0) {
         rentalIncome += prop.monthlyRentalIncome;
       }
     }
     if (rentalIncome > 0) {
       useGameStore.getState().updateCash(rentalIncome);
     }
+
+    // Calculate portfolio value after
+    for (const prop of Object.values(currentProperties)) {
+      if (prop.ownerId === currentPlayer.id) {
+        portfolioAfter += prop.currentMarketValue;
+      }
+    }
   }
 
-  // 6. Advance the turn counter
+  // --- Emit summary ---
+  eventBus.emit("TURN_SUMMARY", {
+    rentalIncome,
+    portfolioDelta: portfolioAfter - portfolioBefore,
+    constructionCompleted,
+    eventTitle,
+  });
+
+  // --- Advance turn ---
   eventBus.emit("TURN_END", { turn });
   useGameStore.getState().advanceTurn();
+  useGameStore.getState().setResolving(false);
   eventBus.emit("TURN_START", { turn: turn + 1 });
 }
 

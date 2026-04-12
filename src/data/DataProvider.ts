@@ -4,7 +4,7 @@ import { createVacantProperty, type ZoneType } from "@game/entities/PropertyEnti
 import type { ScenarioData, ZoneConfig, SectorConfig, ColoniaConfig } from "./ScenarioTypes";
 import scenarioJson from "./scenarios/playa-del-carmen.json";
 import { seededRandom } from "@utils/math";
-import { findPoiAtTile } from "./PoiMapper";
+import { findPoiAtTile, LANDMARK_POIS } from "./PoiMapper";
 
 // Cast the imported JSON to our typed interface
 const scenario = scenarioJson as unknown as ScenarioData;
@@ -300,11 +300,15 @@ class ScenarioProvider implements IDataProvider {
             const units = buildType === "hotel" ? floors * 5 : floors * 2;
             const rentalYield = zone.rentalYield?.shortTerm ?? zone.rentalYield?.longTerm ?? 0.06;
 
+            // Landmarks and ~20% of developed buildings are scenery (not for sale)
+            const isLandmark = poi !== null && LANDMARK_POIS.has(poi.name);
+            const isScenery = isLandmark || (!poi && rand() < 0.20);
+
             props[parcelId] = {
               ...prop,
               type: buildType,
               status: "completed",
-              ownerId: null, // Existing buildings owned by "the market" — buyable
+              ownerId: null,
               floors,
               units,
               constructionCost: Math.round(constructionCost),
@@ -313,6 +317,7 @@ class ScenarioProvider implements IDataProvider {
               currentMarketValue: Math.round(totalValue),
               monthlyRentalIncome: Math.round(totalValue * rentalYield / 12),
               occupancyRate: 0.5 + rand() * 0.35,
+              forSale: !isScenery,
             };
           } else {
             props[parcelId] = prop;

@@ -67,6 +67,22 @@ function mapPois(items: Poi[], category: MappedPoi["category"], detailFn: (p: Po
   return results;
 }
 
+/** Iconic businesses that are scenery — not for sale */
+export const LANDMARK_POIS = new Set([
+  "Hilton Playa del Carmen",
+  "Panama Jack Resorts Gran Porto",
+  "Coco Bongo",
+  "Blue Parrot",
+  "La Santanera",
+  "Señor Frogs",
+  "Starbucks",
+  "Quinta Alegría Shopping Mall",
+  "Paseo del Carmen Shopping Mall",
+  "Calle Corazón",
+  "La Bodeguita del Medio Playa del Carmen",
+  "Terminal Ferry Cozumel",
+]);
+
 let _cachedPois: MappedPoi[] | null = null;
 
 /**

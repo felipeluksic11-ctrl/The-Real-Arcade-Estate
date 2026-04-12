@@ -36,6 +36,7 @@ export interface PropertyEntity {
   zone: ZoneType;
   beachDistance: number;
   nearbyAmenities: string[];
+  forSale: boolean;
 
   transactions: TransactionRecord[];
   valueHistory: Array<{ turn: number; value: number }>;
@@ -80,6 +81,7 @@ export function createVacantProperty(
     zone,
     beachDistance,
     nearbyAmenities: [],
+    forSale: true,
     transactions: [],
     valueHistory: [{ turn: 0, value: baseValue }],
   };

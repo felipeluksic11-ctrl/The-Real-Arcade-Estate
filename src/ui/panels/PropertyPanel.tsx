@@ -63,8 +63,10 @@ export function PropertyPanel() {
   ).slice(0, 4);
 
   const isOwned = property.ownerId === player.id;
+  const isForSale = property.forSale !== false;
   const canAfford = player.cash >= property.currentMarketValue;
   const canBuy =
+    isForSale &&
     !isOwned &&
     property.ownerId === null &&
     canAfford &&
@@ -121,7 +123,8 @@ export function PropertyPanel() {
   return (
     <div className="absolute right-4 top-20 bottom-4 w-80 z-40
                     bg-game-panel/95 border border-game-border rounded-lg
-                    backdrop-blur-sm overflow-y-auto pointer-events-auto">
+                    backdrop-blur-sm overflow-y-auto pointer-events-auto
+                    animate-slide-in-right">
       <div className="p-4">
         {/* Header */}
         <div className="flex justify-between items-start mb-3">
@@ -149,6 +152,11 @@ export function PropertyPanel() {
           <span className="px-2 py-1 bg-game-bg rounded text-xs text-gray-400">
             {zoneLabels[property.zone] ?? property.zone}
           </span>
+          {!isForSale && !isOwned && (
+            <span className="px-2 py-1 bg-gray-800 rounded text-xs text-gray-500">
+              PROPIEDAD PRIVADA
+            </span>
+          )}
         </div>
 
         {/* Details */}
@@ -232,7 +240,7 @@ export function PropertyPanel() {
               COMPRAR — {formatCurrency(property.currentMarketValue)}
             </button>
           )}
-          {!canBuy && !isOwned && property.ownerId === null && (
+          {!canBuy && !isOwned && property.ownerId === null && isForSale && (
             <div className="text-center text-xs text-game-danger py-2">
               {!canAfford
                 ? "Fondos insuficientes"

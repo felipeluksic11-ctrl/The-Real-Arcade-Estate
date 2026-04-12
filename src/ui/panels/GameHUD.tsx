@@ -1,7 +1,46 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useGameStore } from "@game/state/GameStore";
 import { eventBus } from "@game/events/EventSystem";
 import { resolveTurn } from "@game/economy/TurnResolver";
+
+/**
+ * Animated number that lerps from previous value to current value.
+ */
+function AnimatedNumber({ value, formatter }: { value: number; formatter: (n: number) => string }) {
+  const displayRef = useRef(value);
+  const [display, setDisplay] = useState(value);
+  const rafRef = useRef<number>(0);
+
+  useEffect(() => {
+    const start = displayRef.current;
+    const end = value;
+    if (start === end) return;
+
+    const duration = 400;
+    const startTime = performance.now();
+
+    function tick(now: number) {
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      const current = start + (end - start) * eased;
+      displayRef.current = current;
+      setDisplay(current);
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        displayRef.current = end;
+        setDisplay(end);
+      }
+    }
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [value]);
+
+  return <>{formatter(display)}</>;
+}
 
 function formatCurrency(amount: number): string {
   if (amount >= 1_000_000) {
@@ -21,6 +60,19 @@ export function GameHUD() {
   const actionsRemaining = useGameStore((s) => s.actionsRemaining);
   const market = useGameStore((s) => s.market);
   const subphase = useGameStore((s) => s.subphase);
+  const isResolving = useGameStore((s) => s.isResolving);
+  const [stepLabel, setStepLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onStep = ({ label }: { label: string }) => setStepLabel(label);
+    const onDone = () => setStepLabel(null);
+    eventBus.on("TURN_STEP", onStep);
+    eventBus.on("TURN_START", onDone);
+    return () => {
+      eventBus.off("TURN_STEP", onStep);
+      eventBus.off("TURN_START", onDone);
+    };
+  }, []);
 
   if (phase !== "gameplay" || !player) return null;
 
@@ -47,7 +99,7 @@ export function GameHUD() {
             <div>
               <span className="text-xs text-gray-500">Cash</span>
               <p className="font-game text-sm text-game-gold">
-                {formatCurrency(player.cash)}
+                <AnimatedNumber value={player.cash} formatter={formatCurrency} />
               </p>
             </div>
             <div>
@@ -91,13 +143,18 @@ export function GameHUD() {
                 resolveTurn();
               }
             }}
-            disabled={subphase !== "planning" && actionsRemaining > 0}
+            disabled={isResolving || (subphase !== "planning" && actionsRemaining > 0)}
             className="mt-2 px-4 py-1 bg-game-accent text-game-bg font-game
                        text-xs rounded hover:bg-game-gold transition-colors
                        disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {currentTurn >= maxTurns ? "VER RESULTADOS" : "SIGUIENTE MES"}
           </button>
+          {stepLabel && (
+            <div className="mt-1 text-xs text-game-accent animate-pulse text-center">
+              {stepLabel}
+            </div>
+          )}
         </div>
 
         {/* Market multiplier + view toggle */}
@@ -106,7 +163,7 @@ export function GameHUD() {
                           p-3 pointer-events-auto backdrop-blur-sm">
             <span className="text-xs text-gray-500">Multiplicador</span>
             <p className={`font-game text-lg ${market.cycleMultiplier >= 1 ? "text-game-success" : "text-game-danger"}`}>
-              x{market.cycleMultiplier.toFixed(2)}
+              x<AnimatedNumber value={market.cycleMultiplier} formatter={(n) => n.toFixed(2)} />
             </p>
           </div>
           <ViewToggle />

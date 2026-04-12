@@ -3,6 +3,7 @@ import { useGameStore } from "@game/state/GameStore";
 import { eventBus } from "@game/events/EventSystem";
 import { TILE_HALF_W, TILE_HALF_H } from "@config/constants";
 import type { IDataProvider, TileInfo } from "@data/DataProvider";
+import { findPoiAtTile, LANDMARK_POIS } from "@data/PoiMapper";
 
 const ZOOM_STREET = 1.4;
 const ZOOM_OVERVIEW = 0.5;
@@ -71,15 +72,26 @@ export class GameScene extends Phaser.Scene {
 
         // Building sprite on developed tiles
         if (tileInfo.isDeveloped || tileInfo.isSpecialTile) {
-          const buildingType = tileInfo.isSpecialTile
-            ? "infrastructure"
-            : this.getBuildingType(tileInfo);
-          const buildingKey = `building_${buildingType}`;
+          const buildingKey = tileInfo.isSpecialTile
+            ? "building_infrastructure"
+            : this.getBuildingTextureKey(tileInfo, col, row);
           if (this.textures.exists(buildingKey)) {
             this.add
               .image(x, y - 16, buildingKey)
               .setOrigin(0.5, 0.75)
               .setDepth(row + col + 0.5);
+          }
+        }
+
+        // Scaffold for properties under construction
+        if (tileInfo.parcelId) {
+          const prop = useGameStore.getState().properties[tileInfo.parcelId];
+          if (prop?.status === "under_construction" && this.textures.exists("building_scaffold")) {
+            this.add
+              .image(x, y - 16, "building_scaffold")
+              .setOrigin(0.5, 0.75)
+              .setDepth(row + col + 0.5)
+              .setAlpha(0.8);
           }
         }
       }
@@ -139,13 +151,43 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private getBuildingType(tileInfo: TileInfo): string {
+  /**
+   * Returns the full texture key for a building at this tile.
+   * Checks: landmark POI → parametric variant → fallback generic.
+   */
+  private getBuildingTextureKey(tileInfo: TileInfo, col: number, row: number): string {
+    // Check for landmark POI
+    const poi = findPoiAtTile(col, row);
+    if (poi && LANDMARK_POIS.has(poi.name)) {
+      const key = `landmark_${poi.name.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase()}`;
+      if (this.textures.exists(key)) return key;
+    }
+
+    // Determine type from property or tile
     const properties = useGameStore.getState().properties;
     const prop = tileInfo.parcelId ? properties[tileInfo.parcelId] : null;
-    if (prop && prop.type !== "land") return prop.type;
-    if (tileInfo.tileType === "hotel") return "hotel";
-    if (tileInfo.tileType === "commercial") return "commercial";
-    return "residential";
+    let type = "residential";
+    if (prop && prop.type !== "land") type = prop.type;
+    else if (tileInfo.tileType === "hotel") type = "hotel";
+    else if (tileInfo.tileType === "commercial") type = "commercial";
+    else if (tileInfo.tileType === "mixed") type = "mixed";
+
+    // Select variant based on property floors or seeded random
+    let variant = 1; // medium default
+    if (prop && prop.floors > 0) {
+      if (prop.floors <= 2) variant = 0;
+      else if (prop.floors <= 4) variant = 1;
+      else variant = 2;
+    } else {
+      // Use tile position as seed for consistent variety
+      variant = (col * 7 + row * 13) % 3;
+    }
+
+    const key = `building_${type}_${variant}`;
+    if (this.textures.exists(key)) return key;
+
+    // Fallback
+    return `building_${type}`;
   }
 
   // --- Coordinate conversion ---
@@ -288,7 +330,17 @@ export class GameScene extends Phaser.Scene {
     const { x, y } = this.tileToScreen(col, row);
 
     if (this.highlightTile) {
-      this.highlightTile.setPosition(x, y).setVisible(true);
+      this.highlightTile.setPosition(x, y).setVisible(true).setAlpha(0.4);
+      // Pulse animation
+      this.tweens.killTweensOf(this.highlightTile);
+      this.tweens.add({
+        targets: this.highlightTile,
+        alpha: { from: 0.4, to: 0.15 },
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
     }
 
     this.cameras.main.centerOn(x, y);
@@ -302,6 +354,7 @@ export class GameScene extends Phaser.Scene {
 
   private deselectTile(): void {
     if (this.highlightTile) {
+      this.tweens.killTweensOf(this.highlightTile);
       this.highlightTile.setVisible(false);
     }
     useGameStore.getState().selectProperty(null);
