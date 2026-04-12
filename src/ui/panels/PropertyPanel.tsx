@@ -1,0 +1,202 @@
+import { useGameStore } from "@game/state/GameStore";
+import { eventBus } from "@game/events/EventSystem";
+
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function PropertyPanel() {
+  const selectedPropertyId = useGameStore((s) => s.selectedPropertyId);
+  const properties = useGameStore((s) => s.properties);
+  const player = useGameStore((s) => s.player);
+  const updateCash = useGameStore((s) => s.updateCash);
+  const updateProperty = useGameStore((s) => s.updateProperty);
+  const useAction = useGameStore((s) => s.useAction);
+  const actionsRemaining = useGameStore((s) => s.actionsRemaining);
+
+  if (!selectedPropertyId || !player) return null;
+
+  const property = properties[selectedPropertyId];
+  if (!property) return null;
+
+  const isOwned = property.ownerId === player.id;
+  const canAfford = player.cash >= property.currentMarketValue;
+  const canBuy =
+    !isOwned &&
+    property.ownerId === null &&
+    canAfford &&
+    actionsRemaining > 0;
+  const canSell = isOwned && actionsRemaining > 0;
+
+  const handleBuy = () => {
+    if (!canBuy) return;
+    updateCash(-property.currentMarketValue);
+    updateProperty(property.id, {
+      ownerId: player.id,
+      status: "sold",
+    });
+    useAction();
+    eventBus.emit("TRANSACTION_COMPLETE", {
+      propertyId: property.id,
+      type: "land_purchase",
+      amount: property.currentMarketValue,
+    });
+  };
+
+  const handleSell = () => {
+    if (!canSell) return;
+    updateCash(property.currentMarketValue);
+    updateProperty(property.id, {
+      ownerId: null,
+      status: "vacant",
+    });
+    useAction();
+    eventBus.emit("TRANSACTION_COMPLETE", {
+      propertyId: property.id,
+      type: "unit_sale",
+      amount: property.currentMarketValue,
+    });
+  };
+
+  const zoneLabels: Record<string, string> = {
+    tourist: "Turistica",
+    residential: "Residencial",
+    commercial: "Comercial",
+    hotel: "Hotelera",
+    mixed: "Mixta",
+  };
+
+  return (
+    <div className="absolute right-4 top-20 bottom-4 w-80 z-40
+                    bg-game-panel/95 border border-game-border rounded-lg
+                    backdrop-blur-sm overflow-y-auto pointer-events-auto">
+      <div className="p-4">
+        {/* Header */}
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <h3 className="font-game text-sm text-game-accent mb-1">
+              {property.name}
+            </h3>
+            <span className="text-xs text-gray-500">
+              {property.parcelId}
+            </span>
+          </div>
+          <button
+            onClick={() => useGameStore.getState().selectProperty(null)}
+            className="text-gray-500 hover:text-white text-lg"
+          >
+            x
+          </button>
+        </div>
+
+        {/* Status */}
+        <div className="flex gap-2 mb-4">
+          <span className="px-2 py-1 bg-game-bg rounded text-xs text-game-gold">
+            {property.status.toUpperCase()}
+          </span>
+          <span className="px-2 py-1 bg-game-bg rounded text-xs text-gray-400">
+            {zoneLabels[property.zone] ?? property.zone}
+          </span>
+        </div>
+
+        {/* Details */}
+        <div className="space-y-3 mb-6">
+          <div className="flex justify-between">
+            <span className="text-sm text-gray-400">Valor de mercado</span>
+            <span className="font-game text-sm text-game-gold">
+              {formatCurrency(property.currentMarketValue)}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-sm text-gray-400">Distancia a playa</span>
+            <span className="text-sm text-white">
+              {property.beachDistance} cuadras
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-sm text-gray-400">Tipo</span>
+            <span className="text-sm text-white">{property.type}</span>
+          </div>
+          {property.monthlyRentalIncome > 0 && (
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-400">Renta mensual</span>
+              <span className="text-sm text-game-success">
+                {formatCurrency(property.monthlyRentalIncome)}
+              </span>
+            </div>
+          )}
+          {isOwned && (
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-400">Costo de compra</span>
+              <span className="text-sm text-white">
+                {formatCurrency(property.landCost)}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Actions */}
+        <div className="space-y-2">
+          {canBuy && (
+            <button
+              onClick={handleBuy}
+              className="w-full py-2 bg-game-accent text-game-bg font-game
+                         text-xs rounded hover:bg-game-gold transition-colors"
+            >
+              COMPRAR — {formatCurrency(property.currentMarketValue)}
+            </button>
+          )}
+          {!canBuy && !isOwned && property.ownerId === null && (
+            <div className="text-center text-xs text-game-danger py-2">
+              {!canAfford
+                ? "Fondos insuficientes"
+                : "Sin acciones restantes"}
+            </div>
+          )}
+          {canSell && (
+            <button
+              onClick={handleSell}
+              className="w-full py-2 bg-game-success text-game-bg font-game
+                         text-xs rounded hover:bg-green-400 transition-colors"
+            >
+              VENDER — {formatCurrency(property.currentMarketValue)}
+            </button>
+          )}
+          {isOwned && !canSell && (
+            <div className="text-center text-xs text-gray-500 py-2">
+              Sin acciones restantes
+            </div>
+          )}
+          {property.ownerId !== null && !isOwned && (
+            <div className="text-center text-xs text-gray-500 py-2">
+              Propiedad de otro jugador
+            </div>
+          )}
+        </div>
+
+        {/* Value history */}
+        {property.valueHistory.length > 1 && (
+          <div className="mt-6">
+            <h4 className="font-game text-xs text-gray-400 mb-2">
+              HISTORIAL DE VALOR
+            </h4>
+            <div className="space-y-1">
+              {property.valueHistory.slice(-5).map((entry, i) => (
+                <div key={i} className="flex justify-between text-xs">
+                  <span className="text-gray-500">Mes {entry.turn}</span>
+                  <span className="text-white">
+                    {formatCurrency(entry.value)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

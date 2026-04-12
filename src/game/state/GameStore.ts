@@ -1,0 +1,161 @@
+import { create } from "zustand";
+import type { RoleType } from "@config/roles";
+import type { GamePhase, GameplaySubphase } from "@config/constants";
+import { STARTING_CASH, MAX_ACTIONS_PER_TURN } from "@config/constants";
+import type { PropertyEntity } from "@game/entities/PropertyEntity";
+
+export type GameMode = "arcade" | "simulation";
+
+export interface PlayerState {
+  id: string;
+  name: string;
+  role: RoleType;
+  cash: number;
+  reputation: number;
+  portfolio: string[];
+  totalIncome: number;
+  totalExpenses: number;
+}
+
+export interface MarketState {
+  cyclePhase: "boom" | "peak" | "bust" | "recovery";
+  cycleMultiplier: number;
+  supplyDemandRatio: number;
+  turnsInCurrentPhase: number;
+}
+
+export interface GameState {
+  phase: GamePhase;
+  subphase: GameplaySubphase;
+  mode: GameMode | null;
+  currentTurn: number;
+  maxTurns: number;
+  actionsRemaining: number;
+
+  player: PlayerState | null;
+  market: MarketState;
+  properties: Record<string, PropertyEntity>;
+  selectedPropertyId: string | null;
+
+  setPhase: (phase: GamePhase) => void;
+  setSubphase: (subphase: GameplaySubphase) => void;
+  startGame: (role: RoleType, mode: GameMode, playerName: string) => void;
+  selectProperty: (id: string | null) => void;
+  updateProperty: (id: string, updates: Partial<PropertyEntity>) => void;
+  setProperties: (properties: Record<string, PropertyEntity>) => void;
+  updateCash: (amount: number) => void;
+  updateMarket: (updates: Partial<MarketState>) => void;
+  advanceTurn: () => void;
+  useAction: () => void;
+  resetGame: () => void;
+}
+
+const DEFAULT_MARKET: MarketState = {
+  cyclePhase: "recovery",
+  cycleMultiplier: 1.0,
+  supplyDemandRatio: 1.0,
+  turnsInCurrentPhase: 0,
+};
+
+export const useGameStore = create<GameState>((set) => ({
+  phase: "boot",
+  subphase: "planning",
+  mode: null,
+  currentTurn: 0,
+  maxTurns: 60,
+  actionsRemaining: 0,
+
+  player: null,
+  market: { ...DEFAULT_MARKET },
+  properties: {},
+  selectedPropertyId: null,
+
+  setPhase: (phase) => set({ phase }),
+  setSubphase: (subphase) => set({ subphase }),
+
+  startGame: (role, mode, playerName) =>
+    set({
+      phase: "gameplay",
+      subphase: "planning",
+      mode,
+      currentTurn: 1,
+      actionsRemaining: MAX_ACTIONS_PER_TURN[role] ?? 3,
+      player: {
+        id: "player-1",
+        name: playerName,
+        role,
+        cash: STARTING_CASH[role] ?? 2_000_000,
+        reputation: 50,
+        portfolio: [],
+        totalIncome: 0,
+        totalExpenses: 0,
+      },
+      market: { ...DEFAULT_MARKET },
+    }),
+
+  selectProperty: (id) => set({ selectedPropertyId: id }),
+
+  updateProperty: (id, updates) =>
+    set((state) => {
+      const property = state.properties[id];
+      if (!property) return state;
+      return {
+        properties: {
+          ...state.properties,
+          [id]: { ...property, ...updates },
+        },
+      };
+    }),
+
+  setProperties: (properties) => set({ properties }),
+
+  updateCash: (amount) =>
+    set((state) => {
+      if (!state.player) return state;
+      return {
+        player: {
+          ...state.player,
+          cash: state.player.cash + amount,
+          totalIncome:
+            amount > 0
+              ? state.player.totalIncome + amount
+              : state.player.totalIncome,
+          totalExpenses:
+            amount < 0
+              ? state.player.totalExpenses + Math.abs(amount)
+              : state.player.totalExpenses,
+        },
+      };
+    }),
+
+  updateMarket: (updates) =>
+    set((state) => ({
+      market: { ...state.market, ...updates },
+    })),
+
+  advanceTurn: () =>
+    set((state) => ({
+      currentTurn: state.currentTurn + 1,
+      subphase: "planning" as GameplaySubphase,
+      actionsRemaining:
+        MAX_ACTIONS_PER_TURN[state.player?.role ?? "investor"] ?? 3,
+    })),
+
+  useAction: () =>
+    set((state) => ({
+      actionsRemaining: Math.max(0, state.actionsRemaining - 1),
+    })),
+
+  resetGame: () =>
+    set({
+      phase: "main_menu",
+      subphase: "planning",
+      mode: null,
+      currentTurn: 0,
+      actionsRemaining: 0,
+      player: null,
+      properties: {},
+      selectedPropertyId: null,
+      market: { ...DEFAULT_MARKET },
+    }),
+}));
