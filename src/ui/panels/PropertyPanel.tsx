@@ -261,7 +261,9 @@ export function PropertyPanel() {
           <div className="mb-4 p-2 bg-game-bg rounded">
             <div className="text-xs text-game-accent font-game mb-1">NEGOCIO REAL</div>
             <div className="text-sm text-white">{poi.name}</div>
-            <div className="text-xs text-gray-500">{poi.detail}</div>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-xs text-gray-500">{poi.detail}</span>
+            </div>
           </div>
         )}
 

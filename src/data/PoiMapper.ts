@@ -6,6 +6,9 @@ interface Poi {
   cuisine?: string;
   stars?: number;
   rooms?: number;
+  rating?: number;
+  ratingCount?: number;
+  priceLevel?: string;
   lat: number;
   lon: number;
 }
@@ -14,6 +17,9 @@ interface MappedPoi {
   name: string;
   category: "hotel" | "restaurant" | "bar" | "shop" | "service" | "landmark";
   detail: string;
+  rating: number | null;
+  ratingCount: number;
+  priceLevel: string | null;
   col: number;
   row: number;
 }
@@ -51,6 +57,9 @@ function mapPois(items: Poi[], category: MappedPoi["category"], detailFn: (p: Po
       name: poi.name,
       category,
       detail: detailFn(poi),
+      rating: poi.rating ?? null,
+      ratingCount: poi.ratingCount ?? 0,
+      priceLevel: poi.priceLevel ?? null,
       col: tile.col,
       row: tile.row,
     });
@@ -66,31 +75,34 @@ let _cachedPois: MappedPoi[] | null = null;
 export function getMappedPois(): MappedPoi[] {
   if (_cachedPois) return _cachedPois;
 
+  const ratingStr = (p: Poi) => p.rating ? ` ${p.rating}★` : "";
+  const priceStr = (p: Poi) => p.priceLevel ? ` ${p.priceLevel}` : "";
+
   const all: MappedPoi[] = [
     ...mapPois(
       poisData.hotels as Poi[],
       "hotel",
-      (p) => `${p.stars ?? "?"}★ ${p.rooms ?? "?"} hab`,
+      (p) => `${p.stars ?? "?"}★ ${p.rooms ?? "?"} hab${ratingStr(p)}${priceStr(p)}`,
     ),
     ...mapPois(
       poisData.restaurants as Poi[],
       "restaurant",
-      (p) => p.cuisine ?? "restaurante",
+      (p) => `${p.cuisine ?? "restaurante"}${ratingStr(p)}${priceStr(p)}`,
     ),
     ...mapPois(
       poisData.bars_clubs as Poi[],
       "bar",
-      (p) => p.type ?? "bar",
+      (p) => `${p.type ?? "bar"}${ratingStr(p)}${priceStr(p)}`,
     ),
     ...mapPois(
       poisData.shops as Poi[],
       "shop",
-      (p) => p.type ?? "tienda",
+      (p) => `${p.type ?? "tienda"}${ratingStr(p)}`,
     ),
     ...mapPois(
       poisData.services as Poi[],
       "service",
-      (p) => p.type ?? "servicio",
+      (p) => `${p.type ?? "servicio"}${ratingStr(p)}`,
     ),
     ...mapPois(
       poisData.landmarks as Poi[],

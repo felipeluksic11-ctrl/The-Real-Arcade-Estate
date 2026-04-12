@@ -1,104 +1,1129 @@
 {
   "source": "OpenStreetMap Overpass API",
   "date": "2026-04-12",
-  "bounds": { "south": 20.625, "north": 20.637, "west": -87.076, "east": -87.066 },
+  "bounds": {
+    "south": 20.625,
+    "north": 20.637,
+    "west": -87.076,
+    "east": -87.066
+  },
   "hotels": [
-    { "name": "Hilton Playa del Carmen", "stars": 5, "rooms": 507, "lat": 20.6297, "lon": -87.0683, "type": "all-inclusive" },
-    { "name": "Panama Jack Resorts Gran Porto", "stars": 5, "rooms": 287, "lat": 20.6288, "lon": -87.0686, "type": "all-inclusive" },
-    { "name": "Magic Blue", "stars": 5, "rooms": 45, "lat": 20.6280, "lon": -87.0728 },
-    { "name": "Mosquito Blue", "stars": 5, "rooms": 45, "lat": 20.6278, "lon": -87.0719 },
-    { "name": "La Tortuga Hotel & Spa", "stars": 4, "rooms": 63, "lat": 20.6289, "lon": -87.0719 },
-    { "name": "Hacienda Real del Caribe", "stars": 4, "rooms": 58, "lat": 20.6273, "lon": -87.0730 },
-    { "name": "Maya Villa Condo Hotel", "stars": 4, "rooms": 17, "lat": 20.6284, "lon": -87.0703 },
-    { "name": "Villas Sacbe", "stars": 4, "rooms": 12, "lat": 20.6275, "lon": -87.0709 },
-    { "name": "Riviera Caribe Maya", "stars": 4, "rooms": 22, "lat": 20.6334, "lon": -87.0687 },
-    { "name": "The Blue Pearl", "stars": 4, "rooms": 8, "lat": 20.6267, "lon": -87.0714 },
-    { "name": "El Tukan", "stars": 3, "rooms": 131, "lat": 20.6293, "lon": -87.0707 },
-    { "name": "Fiesta Banana", "stars": 3, "rooms": 23, "lat": 20.6335, "lon": -87.0676 },
-    { "name": "Hacienda Maria Bonita", "stars": 3, "rooms": 41, "lat": 20.6278, "lon": -87.0727 },
-    { "name": "Posada Mariposa", "stars": 3, "rooms": 23, "lat": 20.6317, "lon": -87.0688 },
-    { "name": "El Patio Condohotel", "stars": 3, "rooms": 11, "lat": 20.6320, "lon": -87.0686 },
-    { "name": "Los Itzaes", "stars": 3, "rooms": 16, "lat": 20.6261, "lon": -87.0740 },
-    { "name": "Aqualuna Hotel", "stars": 3, "rooms": 12, "lat": 20.6290, "lon": -87.0720 },
-    { "name": "Hacienda Mariposa", "stars": 3, "rooms": 23, "lat": 20.6316, "lon": -87.0690 },
-    { "name": "Maya Bric", "stars": 3, "rooms": 27, "lat": 20.6262, "lon": -87.0725 },
-    { "name": "Jungla Caribe", "stars": 3, "rooms": 25, "lat": 20.6258, "lon": -87.0729 },
-    { "name": "Lunata", "stars": 3, "rooms": 10, "lat": 20.6255, "lon": -87.0732 },
-    { "name": "Cohiba", "stars": 3, "rooms": 15, "lat": 20.6271, "lon": -87.0708 },
-    { "name": "Colibri", "stars": 3, "rooms": 33, "lat": 20.6266, "lon": -87.0714 },
-    { "name": "Kinbe", "stars": 3, "rooms": 29, "lat": 20.6266, "lon": -87.0719 },
-    { "name": "Costa del Mar", "stars": 3, "rooms": 39, "lat": 20.6268, "lon": -87.0712 },
-    { "name": "Plaza del Sol", "stars": 3, "rooms": 34, "lat": 20.6309, "lon": -87.0694 },
-    { "name": "D'Angelos", "stars": 3, "rooms": 13, "lat": 20.6349, "lon": -87.0664 },
-    { "name": "Quinta Palmera Boutique", "stars": 3, "rooms": 6, "lat": 20.6330, "lon": -87.0679 },
-    { "name": "Castillo Del Mar", "stars": 3, "rooms": 14, "lat": 20.6320, "lon": -87.0686 },
-    { "name": "Luna Blue", "stars": 3, "rooms": 18, "lat": 20.6324, "lon": -87.0691 },
-    { "name": "Casa Tucan", "stars": 3, "rooms": 20, "lat": 20.6248, "lon": -87.0754 }
+    {
+      "name": "Hilton Playa del Carmen",
+      "stars": 5,
+      "rooms": 507,
+      "lat": 20.6297,
+      "lon": -87.0683,
+      "type": "all-inclusive"
+    },
+    {
+      "name": "Panama Jack Resorts Gran Porto",
+      "stars": 5,
+      "rooms": 287,
+      "lat": 20.6288,
+      "lon": -87.0686,
+      "type": "all-inclusive"
+    },
+    {
+      "name": "Magic Blue",
+      "stars": 5,
+      "rooms": 45,
+      "lat": 20.628,
+      "lon": -87.0728
+    },
+    {
+      "name": "Mosquito Blue",
+      "stars": 5,
+      "rooms": 45,
+      "lat": 20.6278,
+      "lon": -87.0719
+    },
+    {
+      "name": "La Tortuga Hotel & Spa",
+      "stars": 4,
+      "rooms": 63,
+      "lat": 20.6289,
+      "lon": -87.0719
+    },
+    {
+      "name": "Hacienda Real del Caribe",
+      "stars": 4,
+      "rooms": 58,
+      "lat": 20.6273,
+      "lon": -87.073
+    },
+    {
+      "name": "Maya Villa Condo Hotel",
+      "stars": 4,
+      "rooms": 17,
+      "lat": 20.6284,
+      "lon": -87.0703,
+      "rating": 4.5,
+      "ratingCount": 726,
+      "priceLevel": null,
+      "googleTypes": [
+        "hotel",
+        "lodging",
+        "point_of_interest"
+      ]
+    },
+    {
+      "name": "Villas Sacbe",
+      "stars": 4,
+      "rooms": 12,
+      "lat": 20.6275,
+      "lon": -87.0709
+    },
+    {
+      "name": "Riviera Caribe Maya",
+      "stars": 4,
+      "rooms": 22,
+      "lat": 20.6334,
+      "lon": -87.0687
+    },
+    {
+      "name": "The Blue Pearl",
+      "stars": 4,
+      "rooms": 8,
+      "lat": 20.6267,
+      "lon": -87.0714
+    },
+    {
+      "name": "El Tukan",
+      "stars": 3,
+      "rooms": 131,
+      "lat": 20.6293,
+      "lon": -87.0707
+    },
+    {
+      "name": "Fiesta Banana",
+      "stars": 3,
+      "rooms": 23,
+      "lat": 20.6335,
+      "lon": -87.0676
+    },
+    {
+      "name": "Hacienda Maria Bonita",
+      "stars": 3,
+      "rooms": 41,
+      "lat": 20.6278,
+      "lon": -87.0727
+    },
+    {
+      "name": "Posada Mariposa",
+      "stars": 3,
+      "rooms": 23,
+      "lat": 20.6317,
+      "lon": -87.0688,
+      "rating": 4.2,
+      "ratingCount": 818,
+      "priceLevel": null,
+      "googleTypes": [
+        "hotel",
+        "lodging",
+        "point_of_interest"
+      ]
+    },
+    {
+      "name": "El Patio Condohotel",
+      "stars": 3,
+      "rooms": 11,
+      "lat": 20.632,
+      "lon": -87.0686
+    },
+    {
+      "name": "Los Itzaes",
+      "stars": 3,
+      "rooms": 16,
+      "lat": 20.6261,
+      "lon": -87.074
+    },
+    {
+      "name": "Aqualuna Hotel",
+      "stars": 3,
+      "rooms": 12,
+      "lat": 20.629,
+      "lon": -87.072
+    },
+    {
+      "name": "Hacienda Mariposa",
+      "stars": 3,
+      "rooms": 23,
+      "lat": 20.6316,
+      "lon": -87.069
+    },
+    {
+      "name": "Maya Bric",
+      "stars": 3,
+      "rooms": 27,
+      "lat": 20.6262,
+      "lon": -87.0725
+    },
+    {
+      "name": "Jungla Caribe",
+      "stars": 3,
+      "rooms": 25,
+      "lat": 20.6258,
+      "lon": -87.0729
+    },
+    {
+      "name": "Lunata",
+      "stars": 3,
+      "rooms": 10,
+      "lat": 20.6255,
+      "lon": -87.0732,
+      "rating": 4.5,
+      "ratingCount": 313,
+      "priceLevel": null,
+      "googleTypes": [
+        "hotel",
+        "lodging",
+        "point_of_interest"
+      ]
+    },
+    {
+      "name": "Cohiba",
+      "stars": 3,
+      "rooms": 15,
+      "lat": 20.6271,
+      "lon": -87.0708
+    },
+    {
+      "name": "Colibri",
+      "stars": 3,
+      "rooms": 33,
+      "lat": 20.6266,
+      "lon": -87.0714
+    },
+    {
+      "name": "Kinbe",
+      "stars": 3,
+      "rooms": 29,
+      "lat": 20.6266,
+      "lon": -87.0719
+    },
+    {
+      "name": "Costa del Mar",
+      "stars": 3,
+      "rooms": 39,
+      "lat": 20.6268,
+      "lon": -87.0712
+    },
+    {
+      "name": "Plaza del Sol",
+      "stars": 3,
+      "rooms": 34,
+      "lat": 20.6309,
+      "lon": -87.0694
+    },
+    {
+      "name": "D'Angelos",
+      "stars": 3,
+      "rooms": 13,
+      "lat": 20.6349,
+      "lon": -87.0664
+    },
+    {
+      "name": "Quinta Palmera Boutique",
+      "stars": 3,
+      "rooms": 6,
+      "lat": 20.633,
+      "lon": -87.0679
+    },
+    {
+      "name": "Castillo Del Mar",
+      "stars": 3,
+      "rooms": 14,
+      "lat": 20.632,
+      "lon": -87.0686
+    },
+    {
+      "name": "Luna Blue",
+      "stars": 3,
+      "rooms": 18,
+      "lat": 20.6324,
+      "lon": -87.0691
+    },
+    {
+      "name": "Casa Tucan",
+      "stars": 3,
+      "rooms": 20,
+      "lat": 20.6248,
+      "lon": -87.0754
+    },
+    {
+      "name": "The Palm at Playa",
+      "lat": 20.626211599999998,
+      "lon": -87.0731799,
+      "rating": 4.2,
+      "ratingCount": 1567,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Riviera Maya Suites",
+      "lat": 20.6331521,
+      "lon": -87.0668666,
+      "rating": 4.6,
+      "ratingCount": 1432,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Hotel Hacienda María Bonita",
+      "lat": 20.6276646,
+      "lon": -87.07259529999999,
+      "rating": 4.1,
+      "ratingCount": 1186,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Illusion Boutique Hotel",
+      "lat": 20.6255727,
+      "lon": -87.07255289999999,
+      "rating": 3.7,
+      "ratingCount": 951,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Hotel Bosque Caribe",
+      "lat": 20.6309078,
+      "lon": -87.0697835,
+      "rating": 3.9,
+      "ratingCount": 660,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Siesta Fiesta Hotel",
+      "lat": 20.626484899999998,
+      "lon": -87.072566,
+      "rating": 4,
+      "ratingCount": 567,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Artisan Senses Hotels Collection 5a. Avenida -Adults Only-",
+      "lat": 20.6322617,
+      "lon": -87.06850179999999,
+      "rating": 4.1,
+      "ratingCount": 550,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Riviera Del Sol",
+      "lat": 20.632635099999998,
+      "lon": -87.0676727,
+      "rating": 4.3,
+      "ratingCount": 473,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Acanto Playa del Carmen, Trademark Collection by Wyndham",
+      "lat": 20.62887,
+      "lon": -87.0703748,
+      "rating": 4.6,
+      "ratingCount": 424,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Quinta Margarita Boho Chic Hotel",
+      "lat": 20.633538299999998,
+      "lon": -87.0679323,
+      "rating": 4.4,
+      "ratingCount": 421,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Suites Corazón",
+      "lat": 20.628836800000002,
+      "lon": -87.0716223,
+      "rating": 4.6,
+      "ratingCount": 402,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Porto Playa Condo Hotel & Beach Club",
+      "lat": 20.6288457,
+      "lon": -87.0699571,
+      "rating": 4.2,
+      "ratingCount": 59,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "CASA TORTUGA 5Th. Ave",
+      "lat": 20.626254499999998,
+      "lon": -87.0726219,
+      "rating": 2.4,
+      "ratingCount": 52,
+      "priceLevel": null,
+      "type": "hotel"
+    },
+    {
+      "name": "Casa Central Playa del Carmen",
+      "lat": 20.626361799999998,
+      "lon": -87.0726589,
+      "rating": 4.8,
+      "ratingCount": 41,
+      "priceLevel": null,
+      "type": "hotel"
+    }
   ],
   "restaurants": [
-    { "name": "Guy Fieri's", "cuisine": "regional", "lat": 20.6310, "lon": -87.0692 },
-    { "name": "Blue Lobster", "cuisine": "seafood", "lat": 20.6274, "lon": -87.0716 },
-    { "name": "La Parrilla de Manolo", "cuisine": "argentinian", "lat": 20.6334, "lon": -87.0677 },
-    { "name": "Ambasciata D'Italia", "cuisine": "italian", "lat": 20.6315, "lon": -87.0690 },
-    { "name": "That's Amore", "cuisine": "italian", "lat": 20.6326, "lon": -87.0680 },
-    { "name": "La Vagabunda", "cuisine": "international", "lat": 20.6318, "lon": -87.0686 },
-    { "name": "Maktub", "cuisine": "lebanese", "lat": 20.6328, "lon": -87.0681 },
-    { "name": "Casa del Agua", "cuisine": "seafood", "lat": 20.6233, "lon": -87.0745 },
-    { "name": "Las Delicias", "cuisine": "mexican", "lat": 20.6311, "lon": -87.0691 },
-    { "name": "Il Panino", "cuisine": "italian", "lat": 20.6277, "lon": -87.0730 },
-    { "name": "Media Luna", "cuisine": "international", "lat": 20.6277, "lon": -87.0715 },
-    { "name": "La Familia", "cuisine": "italian", "lat": 20.6274, "lon": -87.0732 },
-    { "name": "Playasia", "cuisine": "asian", "lat": 20.6275, "lon": -87.0717 },
-    { "name": "Tropical", "cuisine": "mexican", "lat": 20.6262, "lon": -87.0726 },
-    { "name": "100% Natural", "cuisine": "healthy", "lat": 20.6270, "lon": -87.0720 },
-    { "name": "La Vaca Gaucha", "cuisine": "argentinian", "lat": 20.6316, "lon": -87.0689 },
-    { "name": "Diez", "cuisine": "argentinian", "lat": 20.6330, "lon": -87.0680 },
-    { "name": "La 5a Tostada", "cuisine": "seafood", "lat": 20.6327, "lon": -87.0682 },
-    { "name": "Il Pescatore", "cuisine": "italian", "lat": 20.6293, "lon": -87.0694 },
-    { "name": "Hacienda Mi Ranchito", "cuisine": "mexican", "lat": 20.6264, "lon": -87.0736 },
-    { "name": "Era Ora", "cuisine": "italian", "lat": 20.6275, "lon": -87.0709 },
-    { "name": "La Caprichoza", "cuisine": "italian", "lat": 20.6283, "lon": -87.0711 },
-    { "name": "Madre Tierra", "cuisine": "healthy", "lat": 20.6286, "lon": -87.0711 },
-    { "name": "Ula Gula", "cuisine": "fusion", "lat": 20.6268, "lon": -87.0723 },
-    { "name": "Bip-Bip", "cuisine": "mexican", "lat": 20.6300, "lon": -87.0698 }
+    {
+      "name": "Guy Fieri's",
+      "cuisine": "regional",
+      "lat": 20.631,
+      "lon": -87.0692
+    },
+    {
+      "name": "Blue Lobster",
+      "cuisine": "seafood",
+      "lat": 20.6274,
+      "lon": -87.0716
+    },
+    {
+      "name": "La Parrilla de Manolo",
+      "cuisine": "argentinian",
+      "lat": 20.6334,
+      "lon": -87.0677
+    },
+    {
+      "name": "Ambasciata D'Italia",
+      "cuisine": "italian",
+      "lat": 20.6315,
+      "lon": -87.069
+    },
+    {
+      "name": "That's Amore",
+      "cuisine": "italian",
+      "lat": 20.6326,
+      "lon": -87.068
+    },
+    {
+      "name": "La Vagabunda",
+      "cuisine": "international",
+      "lat": 20.6318,
+      "lon": -87.0686,
+      "rating": 4.4,
+      "ratingCount": 4200,
+      "priceLevel": "$$",
+      "googleTypes": [
+        "mexican_restaurant",
+        "breakfast_restaurant",
+        "tapas_restaurant"
+      ]
+    },
+    {
+      "name": "Maktub",
+      "cuisine": "lebanese",
+      "lat": 20.6328,
+      "lon": -87.0681
+    },
+    {
+      "name": "Casa del Agua",
+      "cuisine": "seafood",
+      "lat": 20.6233,
+      "lon": -87.0745
+    },
+    {
+      "name": "Las Delicias",
+      "cuisine": "mexican",
+      "lat": 20.6311,
+      "lon": -87.0691
+    },
+    {
+      "name": "Il Panino",
+      "cuisine": "italian",
+      "lat": 20.6277,
+      "lon": -87.073
+    },
+    {
+      "name": "Media Luna",
+      "cuisine": "international",
+      "lat": 20.6277,
+      "lon": -87.0715
+    },
+    {
+      "name": "La Familia",
+      "cuisine": "italian",
+      "lat": 20.6274,
+      "lon": -87.0732
+    },
+    {
+      "name": "Playasia",
+      "cuisine": "asian",
+      "lat": 20.6275,
+      "lon": -87.0717
+    },
+    {
+      "name": "Tropical",
+      "cuisine": "mexican",
+      "lat": 20.6262,
+      "lon": -87.0726
+    },
+    {
+      "name": "100% Natural",
+      "cuisine": "healthy",
+      "lat": 20.627,
+      "lon": -87.072
+    },
+    {
+      "name": "La Vaca Gaucha",
+      "cuisine": "argentinian",
+      "lat": 20.6316,
+      "lon": -87.0689
+    },
+    {
+      "name": "Diez",
+      "cuisine": "argentinian",
+      "lat": 20.633,
+      "lon": -87.068
+    },
+    {
+      "name": "La 5a Tostada",
+      "cuisine": "seafood",
+      "lat": 20.6327,
+      "lon": -87.0682
+    },
+    {
+      "name": "Il Pescatore",
+      "cuisine": "italian",
+      "lat": 20.6293,
+      "lon": -87.0694
+    },
+    {
+      "name": "Hacienda Mi Ranchito",
+      "cuisine": "mexican",
+      "lat": 20.6264,
+      "lon": -87.0736
+    },
+    {
+      "name": "Era Ora",
+      "cuisine": "italian",
+      "lat": 20.6275,
+      "lon": -87.0709
+    },
+    {
+      "name": "La Caprichoza",
+      "cuisine": "italian",
+      "lat": 20.6283,
+      "lon": -87.0711
+    },
+    {
+      "name": "Madre Tierra",
+      "cuisine": "healthy",
+      "lat": 20.6286,
+      "lon": -87.0711
+    },
+    {
+      "name": "Ula Gula",
+      "cuisine": "fusion",
+      "lat": 20.6268,
+      "lon": -87.0723
+    },
+    {
+      "name": "Bip-Bip",
+      "cuisine": "mexican",
+      "lat": 20.63,
+      "lon": -87.0698
+    },
+    {
+      "name": "La Bodeguita del Medio Playa del Carmen",
+      "lat": 20.634198599999998,
+      "lon": -87.06697919999999,
+      "rating": 4.5,
+      "ratingCount": 7356,
+      "priceLevel": "$$",
+      "cuisine": "cuban_restaurant"
+    },
+    {
+      "name": "Nicoletta Playa Del Carmen",
+      "lat": 20.6283723,
+      "lon": -87.0713019,
+      "rating": 4.8,
+      "ratingCount": 5174,
+      "priceLevel": null,
+      "cuisine": "italian_restaurant"
+    },
+    {
+      "name": "Ilios",
+      "lat": 20.6278269,
+      "lon": -87.0716303,
+      "rating": 4.7,
+      "ratingCount": 3559,
+      "priceLevel": null,
+      "cuisine": "restaurant"
+    },
+    {
+      "name": "The Sonora Grill Playa del Carmen",
+      "lat": 20.627383800000004,
+      "lon": -87.07193529999999,
+      "rating": 4.5,
+      "ratingCount": 3071,
+      "priceLevel": "$$$$",
+      "cuisine": "steak_house"
+    },
+    {
+      "name": "Porfirio's Playa del Carmen | Restaurante de comida mexicana",
+      "lat": 20.6276078,
+      "lon": -87.0718733,
+      "rating": 4.4,
+      "ratingCount": 2822,
+      "priceLevel": "$$$",
+      "cuisine": "mexican_restaurant"
+    },
+    {
+      "name": "Fah",
+      "lat": 20.6265064,
+      "lon": -87.07254739999999,
+      "rating": 4.5,
+      "ratingCount": 2725,
+      "priceLevel": "$$",
+      "cuisine": "bar"
+    },
+    {
+      "name": "Aldea Corazón",
+      "lat": 20.6285301,
+      "lon": -87.0709273,
+      "rating": 4.4,
+      "ratingCount": 2204,
+      "priceLevel": "$$",
+      "cuisine": "mexican_restaurant"
+    },
+    {
+      "name": "Harry's Steakhouse & Raw Bar | Playa del Carmen",
+      "lat": 20.628437299999998,
+      "lon": -87.0712674,
+      "rating": 4.6,
+      "ratingCount": 1905,
+      "priceLevel": "$$$$",
+      "cuisine": "steak_house"
+    },
+    {
+      "name": "Kascabal",
+      "lat": 20.6280061,
+      "lon": -87.0713419,
+      "rating": 4.8,
+      "ratingCount": 1810,
+      "priceLevel": null,
+      "cuisine": "restaurant"
+    },
+    {
+      "name": "Ictio Fish House",
+      "lat": 20.6308507,
+      "lon": -87.06862629999999,
+      "rating": 4.7,
+      "ratingCount": 1417,
+      "priceLevel": "$$",
+      "cuisine": "seafood_restaurant"
+    },
+    {
+      "name": "Primo",
+      "lat": 20.6303494,
+      "lon": -87.0702258,
+      "rating": 4.6,
+      "ratingCount": 1024,
+      "priceLevel": "$$",
+      "cuisine": "mexican_restaurant"
+    },
+    {
+      "name": "Quinta de Piedra",
+      "lat": 20.6340331,
+      "lon": -87.06699689999999,
+      "rating": 4.5,
+      "ratingCount": 957,
+      "priceLevel": null,
+      "cuisine": "mexican_restaurant"
+    },
+    {
+      "name": "Casa Sofia Express 5ta",
+      "lat": 20.6317661,
+      "lon": -87.06883669999999,
+      "rating": 4.5,
+      "ratingCount": 637,
+      "priceLevel": null,
+      "cuisine": "italian_restaurant"
+    },
+    {
+      "name": "Maison Oh lala! by George",
+      "lat": 20.6332101,
+      "lon": -87.0691586,
+      "rating": 4.7,
+      "ratingCount": 524,
+      "priceLevel": "$$$",
+      "cuisine": "french_restaurant"
+    },
+    {
+      "name": "Celtic Cactus Restaurant & Sports Bar",
+      "lat": 20.630657799999998,
+      "lon": -87.06938459999999,
+      "rating": 4.7,
+      "ratingCount": 228,
+      "priceLevel": null,
+      "cuisine": "restaurant"
+    }
   ],
   "bars_clubs": [
-    { "name": "Coco Bongo", "type": "nightclub", "lat": 20.6281, "lon": -87.0724 },
-    { "name": "Blue Parrot", "type": "nightclub", "lat": 20.6268, "lon": -87.0705 },
-    { "name": "La Santanera", "type": "nightclub", "lat": 20.6280, "lon": -87.0724 },
-    { "name": "Mandala", "type": "bar", "lat": 20.6272, "lon": -87.0711 },
-    { "name": "Dirty Martini Lounge", "type": "bar", "lat": 20.6269, "lon": -87.0714 },
-    { "name": "Deseo", "type": "bar", "lat": 20.6275, "lon": -87.0718 },
-    { "name": "La Guadalupana", "type": "bar", "lat": 20.6282, "lon": -87.0726 },
-    { "name": "Yellow Submarine", "type": "pub", "lat": 20.6270, "lon": -87.0722 }
+    {
+      "name": "Coco Bongo",
+      "type": "nightclub",
+      "lat": 20.6281,
+      "lon": -87.0724,
+      "rating": 4.4,
+      "ratingCount": 5629,
+      "priceLevel": "$$$$",
+      "googleTypes": [
+        "night_club",
+        "bar",
+        "point_of_interest"
+      ]
+    },
+    {
+      "name": "Blue Parrot",
+      "type": "nightclub",
+      "lat": 20.6268,
+      "lon": -87.0705
+    },
+    {
+      "name": "La Santanera",
+      "type": "nightclub",
+      "lat": 20.628,
+      "lon": -87.0724
+    },
+    {
+      "name": "Mandala",
+      "type": "bar",
+      "lat": 20.6272,
+      "lon": -87.0711,
+      "rating": 4.3,
+      "ratingCount": 1665,
+      "priceLevel": "$$$",
+      "googleTypes": [
+        "bar",
+        "night_club",
+        "point_of_interest"
+      ]
+    },
+    {
+      "name": "Dirty Martini Lounge",
+      "type": "bar",
+      "lat": 20.6269,
+      "lon": -87.0714,
+      "rating": 4.5,
+      "ratingCount": 342,
+      "priceLevel": "$$",
+      "googleTypes": [
+        "bar",
+        "point_of_interest",
+        "establishment"
+      ]
+    },
+    {
+      "name": "Deseo",
+      "type": "bar",
+      "lat": 20.6275,
+      "lon": -87.0718
+    },
+    {
+      "name": "La Guadalupana",
+      "type": "bar",
+      "lat": 20.6282,
+      "lon": -87.0726
+    },
+    {
+      "name": "Yellow Submarine",
+      "type": "pub",
+      "lat": 20.627,
+      "lon": -87.0722
+    },
+    {
+      "name": "Clandestino RoofTop",
+      "lat": 20.626713900000002,
+      "lon": -87.0723434,
+      "rating": 4.8,
+      "ratingCount": 5110,
+      "priceLevel": "$$$",
+      "type": "night_club"
+    },
+    {
+      "name": "La Vaquita Playa Del Carmen",
+      "lat": 20.6270694,
+      "lon": -87.07073410000001,
+      "rating": 4.1,
+      "ratingCount": 2148,
+      "priceLevel": "$$",
+      "type": "bar"
+    },
+    {
+      "name": "Los Olvidados Cantina Bar Kitsch",
+      "lat": 20.625473799999998,
+      "lon": -87.0740402,
+      "rating": 4.2,
+      "ratingCount": 878,
+      "priceLevel": null,
+      "type": "bar"
+    },
+    {
+      "name": "Bloody Mary - Rock & Sport Bar",
+      "lat": 20.6302398,
+      "lon": -87.06974579999999,
+      "rating": 4.5,
+      "ratingCount": 591,
+      "priceLevel": "$$",
+      "type": "live_music_venue"
+    },
+    {
+      "name": "La cucaracha",
+      "lat": 20.6254165,
+      "lon": -87.07392469999999,
+      "rating": 4.1,
+      "ratingCount": 540,
+      "priceLevel": "$",
+      "type": "karaoke"
+    },
+    {
+      "name": "Deck 5 Pool and Skybar",
+      "lat": 20.625262000000003,
+      "lon": -87.07205569999999,
+      "rating": 4.7,
+      "ratingCount": 504,
+      "priceLevel": "$$",
+      "type": "bar"
+    },
+    {
+      "name": "Onyx Bar",
+      "lat": 20.633712199999998,
+      "lon": -87.0679114,
+      "rating": 4.3,
+      "ratingCount": 480,
+      "priceLevel": "$$",
+      "type": "bar"
+    },
+    {
+      "name": "MAMBA JERK CUISINE & DRINKS",
+      "lat": 20.627464099999997,
+      "lon": -87.0716319,
+      "rating": 4.2,
+      "ratingCount": 381,
+      "priceLevel": null,
+      "type": "bar"
+    },
+    {
+      "name": "Santito Tun Tun",
+      "lat": 20.6272861,
+      "lon": -87.07109679999999,
+      "rating": 4.3,
+      "ratingCount": 301,
+      "priceLevel": null,
+      "type": "night_club"
+    },
+    {
+      "name": "Social PubCrawl Playa del Carmen",
+      "lat": 20.6263936,
+      "lon": -87.07242110000001,
+      "rating": 4.9,
+      "ratingCount": 124,
+      "priceLevel": null,
+      "type": "pub"
+    },
+    {
+      "name": "Roof Club",
+      "lat": 20.626255999999998,
+      "lon": -87.0730797,
+      "rating": 4.4,
+      "ratingCount": 87,
+      "priceLevel": null,
+      "type": "bar"
+    },
+    {
+      "name": "Juke Joint Playa",
+      "lat": 20.6325735,
+      "lon": -87.06935010000001,
+      "rating": 5,
+      "ratingCount": 43,
+      "priceLevel": null,
+      "type": "restaurant"
+    }
   ],
   "shops": [
-    { "name": "Señor Frogs", "type": "souvenir", "lat": 20.6306, "lon": -87.0694 },
-    { "name": "Señor Frogs", "type": "souvenir", "lat": 20.6253, "lon": -87.0732 },
-    { "name": "Swarovski", "type": "jewelry", "lat": 20.6244, "lon": -87.0740 },
-    { "name": "Havaianas", "type": "shoes", "lat": 20.6319, "lon": -87.0687 },
-    { "name": "Converse", "type": "shoes", "lat": 20.6294, "lon": -87.0703 },
-    { "name": "Quiksilver", "type": "clothing", "lat": 20.6288, "lon": -87.0709 },
-    { "name": "Tous", "type": "jewelry", "lat": 20.6274, "lon": -87.0719 },
-    { "name": "Diamond's International", "type": "jewelry", "lat": 20.6285, "lon": -87.0711 },
-    { "name": "Hacienda Tequila", "type": "marketplace", "lat": 20.6287, "lon": -87.0709 },
-    { "name": "Starbucks", "type": "cafe", "lat": 20.6325, "lon": -87.0681 },
-    { "name": "Starbucks", "type": "cafe", "lat": 20.6266, "lon": -87.0723 },
-    { "name": "Häagen-Dazs", "type": "ice_cream", "lat": 20.6329, "lon": -87.0679 },
-    { "name": "Ben & Jerry's", "type": "ice_cream", "lat": 20.6322, "lon": -87.0683 }
+    {
+      "name": "Señor Frogs",
+      "type": "souvenir",
+      "lat": 20.6306,
+      "lon": -87.0694
+    },
+    {
+      "name": "Señor Frogs",
+      "type": "souvenir",
+      "lat": 20.6253,
+      "lon": -87.0732
+    },
+    {
+      "name": "Swarovski",
+      "type": "jewelry",
+      "lat": 20.6244,
+      "lon": -87.074
+    },
+    {
+      "name": "Havaianas",
+      "type": "shoes",
+      "lat": 20.6319,
+      "lon": -87.0687
+    },
+    {
+      "name": "Converse",
+      "type": "shoes",
+      "lat": 20.6294,
+      "lon": -87.0703
+    },
+    {
+      "name": "Quiksilver",
+      "type": "clothing",
+      "lat": 20.6288,
+      "lon": -87.0709
+    },
+    {
+      "name": "Tous",
+      "type": "jewelry",
+      "lat": 20.6274,
+      "lon": -87.0719
+    },
+    {
+      "name": "Diamond's International",
+      "type": "jewelry",
+      "lat": 20.6285,
+      "lon": -87.0711
+    },
+    {
+      "name": "Hacienda Tequila",
+      "type": "marketplace",
+      "lat": 20.6287,
+      "lon": -87.0709,
+      "rating": 4.1,
+      "ratingCount": 200,
+      "priceLevel": null,
+      "googleTypes": [
+        "liquor_store",
+        "point_of_interest",
+        "store"
+      ]
+    },
+    {
+      "name": "Starbucks",
+      "type": "cafe",
+      "lat": 20.6325,
+      "lon": -87.0681
+    },
+    {
+      "name": "Starbucks",
+      "type": "cafe",
+      "lat": 20.6266,
+      "lon": -87.0723
+    },
+    {
+      "name": "Häagen-Dazs",
+      "type": "ice_cream",
+      "lat": 20.6329,
+      "lon": -87.0679
+    },
+    {
+      "name": "Ben & Jerry's",
+      "type": "ice_cream",
+      "lat": 20.6322,
+      "lon": -87.0683
+    },
+    {
+      "name": "Quinta Alegría Shopping Mall",
+      "lat": 20.6297796,
+      "lon": -87.0703991,
+      "rating": 4.5,
+      "ratingCount": 18200,
+      "priceLevel": null,
+      "type": "shopping_mall"
+    },
+    {
+      "name": "Calle Corazón",
+      "lat": 20.6282609,
+      "lon": -87.0713442,
+      "rating": 4.6,
+      "ratingCount": 8174,
+      "priceLevel": null,
+      "type": "shopping_mall"
+    },
+    {
+      "name": "La Quinta Avenida",
+      "lat": 20.6299817,
+      "lon": -87.06995409999999,
+      "rating": 4.6,
+      "ratingCount": 5544,
+      "priceLevel": null,
+      "type": "tourist_attraction"
+    },
+    {
+      "name": "H&M",
+      "lat": 20.6278762,
+      "lon": -87.0718612,
+      "rating": 4.4,
+      "ratingCount": 3088,
+      "priceLevel": "$",
+      "type": "clothing_store"
+    },
+    {
+      "name": "5ta Avenida, playa del Carmen",
+      "lat": 20.629971599999998,
+      "lon": -87.0699928,
+      "rating": 4.6,
+      "ratingCount": 389,
+      "priceLevel": null,
+      "type": "shopping_mall"
+    },
+    {
+      "name": "Souvenirs Playa",
+      "lat": 20.633903699999998,
+      "lon": -87.0673125,
+      "rating": 4.1,
+      "ratingCount": 354,
+      "priceLevel": null,
+      "type": "shopping_mall"
+    },
+    {
+      "name": "Playaland",
+      "lat": 20.625417799999997,
+      "lon": -87.0730933,
+      "rating": 4.2,
+      "ratingCount": 297,
+      "priceLevel": null,
+      "type": "clothing_store"
+    },
+    {
+      "name": "Psylo Fashion Playa Del Carmen",
+      "lat": 20.6305177,
+      "lon": -87.0695174,
+      "rating": 4.9,
+      "ratingCount": 85,
+      "priceLevel": null,
+      "type": "clothing_store"
+    },
+    {
+      "name": "beachHouse",
+      "lat": 20.629583,
+      "lon": -87.070156,
+      "rating": 3.8,
+      "ratingCount": 62,
+      "priceLevel": null,
+      "type": "clothing_store"
+    },
+    {
+      "name": "La Bikineria",
+      "lat": 20.6301867,
+      "lon": -87.069729,
+      "rating": 4.5,
+      "ratingCount": 39,
+      "priceLevel": null,
+      "type": "clothing_store"
+    },
+    {
+      "name": "Bedouin Life Concept",
+      "lat": 20.6327173,
+      "lon": -87.0679023,
+      "rating": 4.6,
+      "ratingCount": 31,
+      "priceLevel": null,
+      "type": "clothing_store"
+    },
+    {
+      "name": "La Troupe Playa del Carmen",
+      "lat": 20.6327879,
+      "lon": -87.0679519,
+      "rating": 4.3,
+      "ratingCount": 9,
+      "priceLevel": null,
+      "type": "clothing_store"
+    },
+    {
+      "name": "CHULA Nueva Quinta Avenida",
+      "lat": 20.632228299999998,
+      "lon": -87.0682657,
+      "rating": 4.4,
+      "ratingCount": 7,
+      "priceLevel": null,
+      "type": "point_of_interest"
+    }
   ],
   "services": [
-    { "name": "Sotheby's International Realty", "type": "real_estate", "lat": 20.6343, "lon": -87.0668 },
-    { "name": "Century 21", "type": "real_estate", "lat": 20.6260, "lon": -87.0741 },
-    { "name": "RE/MAX", "type": "real_estate", "lat": 20.6301, "lon": -87.0713 },
-    { "name": "Tank-Ha Dive Center", "type": "diving", "lat": 20.6310, "lon": -87.0685 },
-    { "name": "Phantom Divers", "type": "diving", "lat": 20.6276, "lon": -87.0708 },
-    { "name": "SIXT", "type": "car_rental", "lat": 20.6331, "lon": -87.0690 },
-    { "name": "Hertz", "type": "car_rental", "lat": 20.6267, "lon": -87.0722 }
+    {
+      "name": "Sotheby's International Realty",
+      "type": "real_estate",
+      "lat": 20.6343,
+      "lon": -87.0668
+    },
+    {
+      "name": "Century 21",
+      "type": "real_estate",
+      "lat": 20.626,
+      "lon": -87.0741
+    },
+    {
+      "name": "RE/MAX",
+      "type": "real_estate",
+      "lat": 20.6301,
+      "lon": -87.0713
+    },
+    {
+      "name": "Tank-Ha Dive Center",
+      "type": "diving",
+      "lat": 20.631,
+      "lon": -87.0685
+    },
+    {
+      "name": "Phantom Divers",
+      "type": "diving",
+      "lat": 20.6276,
+      "lon": -87.0708
+    },
+    {
+      "name": "SIXT",
+      "type": "car_rental",
+      "lat": 20.6331,
+      "lon": -87.069
+    },
+    {
+      "name": "Hertz",
+      "type": "car_rental",
+      "lat": 20.6267,
+      "lon": -87.0722
+    }
   ],
   "landmarks": [
-    { "name": "Terminal Ferry Cozumel", "type": "infrastructure", "lat": 20.6298, "lon": -87.0675 },
-    { "name": "Modulo de Policia Turistica", "type": "police", "lat": 20.6285, "lon": -87.0710 },
-    { "name": "Modulo de Informacion Turistica", "type": "info", "lat": 20.6296, "lon": -87.0704 }
-  ]
+    {
+      "name": "Terminal Ferry Cozumel",
+      "type": "infrastructure",
+      "lat": 20.6298,
+      "lon": -87.0675
+    },
+    {
+      "name": "Modulo de Policia Turistica",
+      "type": "police",
+      "lat": 20.6285,
+      "lon": -87.071
+    },
+    {
+      "name": "Modulo de Informacion Turistica",
+      "type": "info",
+      "lat": 20.6296,
+      "lon": -87.0704
+    }
+  ],
+  "enrichedWith": "Google Places API (New)",
+  "enrichedDate": "2026-04-12"
 }
