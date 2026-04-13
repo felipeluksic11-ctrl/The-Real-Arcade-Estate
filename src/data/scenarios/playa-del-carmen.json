@@ -2,85 +2,19 @@
   "scenario": {
     "id": "playa-del-carmen-5ta",
     "name": "Playa del Carmen — 5ta Avenida",
-    "description": "El corazón turístico de la Riviera Maya",
+    "description": "6 manzanas en el corazón turístico de la Riviera Maya",
     "currency": "MXN",
-    "mapCols": 40,
-    "mapRows": 32
+    "mapCols": 19,
+    "mapRows": 11
   },
   "zones": [
-    {
-      "id": "ejidal_ctm",
-      "name": "Ejidal / CTM",
-      "type": "residential",
-      "colRange": [0, 5],
-      "color": "#4a6741",
-      "developedPct": 75,
-      "priceRange": {
-        "land": 800000,
-        "residential": 2500000,
-        "commercial": 3000000
-      },
-      "rentalYield": { "longTerm": 0.06, "shortTerm": 0.04 },
-      "buildOptions": ["residential", "commercial"]
-    },
-    {
-      "id": "highway_commercial_w",
-      "name": "Franja Comercial Poniente",
-      "type": "commercial",
-      "colRange": [6, 6],
-      "color": "#6b5c3e",
-      "developedPct": 60,
-      "priceRange": {
-        "land": 2000000,
-        "commercial": 4000000
-      },
-      "rentalYield": { "longTerm": 0.07, "shortTerm": 0.05 },
-      "buildOptions": ["commercial"]
-    },
-    {
-      "id": "highway_307",
-      "name": "Carretera Federal 307",
-      "type": "road",
-      "colRange": [7, 8],
-      "color": "#444444",
-      "buildable": false
-    },
-    {
-      "id": "highway_commercial_e",
-      "name": "Franja Comercial Oriente",
-      "type": "commercial",
-      "colRange": [9, 9],
-      "color": "#6b5c3e",
-      "developedPct": 60,
-      "priceRange": {
-        "land": 2500000,
-        "commercial": 4500000
-      },
-      "rentalYield": { "longTerm": 0.07, "shortTerm": 0.05 },
-      "buildOptions": ["commercial"]
-    },
-    {
-      "id": "centro",
-      "name": "Centro / La Guadalupana",
-      "type": "mixed",
-      "colRange": [10, 13],
-      "color": "#5a6a7a",
-      "developedPct": 85,
-      "priceRange": {
-        "land": 2000000,
-        "residential": 4500000,
-        "commercial": 5000000
-      },
-      "rentalYield": { "longTerm": 0.07, "shortTerm": 0.08 },
-      "buildOptions": ["residential", "commercial", "mixed"]
-    },
     {
       "id": "gonzalo_guerrero",
       "name": "Gonzalo Guerrero",
       "type": "mixed",
-      "colRange": [14, 17],
+      "colRange": [0, 2],
       "color": "#8a6b55",
-      "developedPct": 70,
+      "developedPct": 25,
       "priceRange": {
         "land": 3000000,
         "residential": 5500000,
@@ -90,29 +24,22 @@
       "buildOptions": ["residential", "commercial", "mixed"]
     },
     {
-      "id": "zazil_ha",
-      "name": "Zazil-Ha / Coco Beach",
-      "type": "mixed",
-      "colRange": [18, 21],
-      "color": "#5a8a6a",
-      "developedPct": 55,
-      "priceRange": {
-        "land": 4000000,
-        "residential": 6500000,
-        "commercial": 7000000,
-        "hotel": 10000000
-      },
-      "rentalYield": { "longTerm": 0.07, "shortTerm": 0.10 },
-      "buildOptions": ["residential", "commercial", "hotel", "mixed"]
+      "id": "calle_ns_w",
+      "name": "Calle 15 Norte",
+      "type": "road",
+      "colRange": [3, 3],
+      "color": "#444444",
+      "buildable": false
     },
     {
-      "id": "quinta_avenida_w",
-      "name": "5ta Avenida (poniente)",
+      "id": "quinta_w",
+      "name": "5ta Av. Poniente",
       "type": "commercial",
-      "colRange": [22, 23],
+      "colRange": [4, 6],
       "color": "#c49a30",
-      "developedPct": 90,
+      "developedPct": 35,
       "priceRange": {
+        "land": 8000000,
         "commercial": 12000000
       },
       "rentalYield": { "longTerm": 0.08, "shortTerm": 0.14 },
@@ -122,30 +49,39 @@
       "id": "quinta_avenida",
       "name": "5ta Avenida (peatonal)",
       "type": "road_special",
-      "colRange": [24, 24],
+      "colRange": [7, 7],
       "color": "#e0c060",
       "buildable": false
     },
     {
-      "id": "quinta_avenida_e",
-      "name": "5ta Avenida (oriente)",
+      "id": "quinta_e",
+      "name": "5ta Av. Oriente",
       "type": "commercial",
-      "colRange": [25, 25],
+      "colRange": [8, 10],
       "color": "#c49a30",
-      "developedPct": 90,
+      "developedPct": 40,
       "priceRange": {
+        "land": 10000000,
         "commercial": 15000000
       },
       "rentalYield": { "longTerm": 0.08, "shortTerm": 0.14 },
       "buildOptions": ["commercial"]
     },
     {
+      "id": "calle_ns_e",
+      "name": "Calle 1 Sur",
+      "type": "road",
+      "colRange": [11, 11],
+      "color": "#444444",
+      "buildable": false
+    },
+    {
       "id": "zona_hotelera",
       "name": "Zona Hotelera",
       "type": "hotel",
-      "colRange": [26, 27],
+      "colRange": [12, 14],
       "color": "#3a7a9a",
-      "developedPct": 65,
+      "developedPct": 30,
       "priceRange": {
         "land": 8000000,
         "hotel": 18000000
@@ -157,7 +93,7 @@
       "id": "beach",
       "name": "Playa",
       "type": "beach",
-      "colRange": [28, 29],
+      "colRange": [15, 15],
       "color": "#c2b280",
       "buildable": false
     },
@@ -165,125 +101,52 @@
       "id": "mar_caribe",
       "name": "Mar Caribe",
       "type": "water",
-      "colRange": [30, 39],
+      "colRange": [16, 18],
       "color": "#1a6b8a",
       "buildable": false
     }
   ],
   "sectors": [
     {
-      "id": "xcalacoco",
-      "name": "Xcalacoco / Colosio",
-      "rowRange": [0, 6],
-      "multiplier": 1.1,
-      "character": "Emergente premium, wellness, nómadas digitales",
-      "developedPctOverride": {
-        "zazil_ha": 45,
-        "zona_hotelera": 50,
-        "ejidal_ctm": 70,
-        "gonzalo_guerrero": 60
-      }
-    },
-    {
-      "id": "calle_38",
-      "name": "Calle 38",
-      "rowRange": [7, 8],
+      "id": "calle_12",
+      "name": "Calle 12",
+      "rowRange": [0, 0],
       "type": "road"
     },
     {
-      "id": "centro_gg",
-      "name": "Centro / Gonzalo Guerrero",
-      "rowRange": [9, 14],
+      "id": "norte",
+      "name": "Zona Norte",
+      "rowRange": [1, 4],
       "multiplier": 1.0,
-      "character": "Corazón consolidado, vida nocturna, Airbnb"
+      "character": "Turístico consolidado, vida nocturna, Airbnb"
     },
     {
       "id": "constituyentes",
       "name": "Av. Constituyentes",
-      "rowRange": [15, 16],
+      "rowRange": [5, 5],
       "type": "road"
     },
     {
-      "id": "sur_muelle",
-      "name": "Sur Centro / Muelle",
-      "rowRange": [17, 22],
+      "id": "sur",
+      "name": "Zona Sur",
+      "rowRange": [6, 9],
       "multiplier": 1.05,
-      "character": "Turístico consolidado, ferry a Cozumel",
-      "specialTiles": [
-        {
-          "id": "ferry_terminal",
-          "name": "Terminal Ferry Cozumel",
-          "colRange": [27, 28],
-          "rowRange": [19, 21],
-          "type": "infrastructure",
-          "buildable": false,
-          "demandBonus": 0.15,
-          "bonusRadius": 3
-        }
-      ]
+      "character": "Centro turístico, ferry, compras"
     },
     {
-      "id": "acceso_playacar",
-      "name": "Acceso Playacar",
-      "rowRange": [23, 24],
+      "id": "calle_4",
+      "name": "Calle 4",
+      "rowRange": [10, 10],
       "type": "road"
-    },
-    {
-      "id": "playacar",
-      "name": "Playacar",
-      "rowRange": [25, 31],
-      "multiplier": 1.3,
-      "character": "Comunidad cerrada, lujo, golf, all-inclusive",
-      "restrictions": {
-        "shortTermRentalAllowed": false,
-        "hoaFeePerTurn": 50000,
-        "maxFloors": 4
-      },
-      "priceOverride": {
-        "land": 6000000,
-        "residential": 8000000,
-        "hotel": 22000000
-      },
-      "developedPctOverride": {
-        "ejidal_ctm": 0,
-        "highway_commercial_w": 0,
-        "highway_commercial_e": 0,
-        "centro": 0,
-        "gonzalo_guerrero": 0
-      },
-      "zoneOverride": {
-        "colRange": [0, 21],
-        "replacementZone": {
-          "id": "playacar_interior",
-          "name": "Playacar Residencial",
-          "type": "residential",
-          "color": "#3a6a3a",
-          "developedPct": 70,
-          "priceRange": {
-            "land": 6000000,
-            "residential": 8000000
-          },
-          "rentalYield": { "longTerm": 0.055, "shortTerm": 0.0 },
-          "buildOptions": ["residential"]
-        }
-      }
     }
   ],
   "colonias": [
-    { "id": "colosio", "name": "Luis Donaldo Colosio", "sectors": ["xcalacoco"], "colRange": [10, 17], "character": "Emergente, street art, wellness" },
-    { "id": "xcalacoco_beach", "name": "Xcalacoco / Coco Beach", "sectors": ["xcalacoco"], "colRange": [18, 29], "character": "Premium beachfront, nuevos desarrollos" },
-    { "id": "ctm", "name": "CTM", "sectors": ["xcalacoco"], "colRange": [0, 5], "character": "Popular, servicios básicos" },
-    { "id": "gonzalo_guerrero", "name": "Gonzalo Guerrero", "sectors": ["centro_gg"], "colRange": [14, 17], "character": "Trendy, nómadas digitales, Airbnb" },
-    { "id": "centro", "name": "Centro", "sectors": ["centro_gg"], "colRange": [10, 13], "character": "Consolidado, mezcla local/turista" },
-    { "id": "la_guadalupana", "name": "La Guadalupana", "sectors": ["centro_gg"], "colRange": [10, 11], "character": "Residencial popular en transición" },
-    { "id": "forjadores", "name": "Forjadores", "sectors": ["centro_gg"], "colRange": [12, 13], "character": "Mixto, desarrollo vertical nuevo" },
-    { "id": "fundadores", "name": "Fundadores", "sectors": ["centro_gg"], "colRange": [22, 27], "character": "Turístico, 5ta Avenida" },
-    { "id": "zazil_ha", "name": "Zazil-Ha", "sectors": ["centro_gg"], "colRange": [18, 21], "character": "Residencial medio-alto, vida nocturna" },
-    { "id": "ejidal", "name": "Ejidal", "sectors": ["centro_gg", "sur_muelle"], "colRange": [0, 5], "character": "Popular, familias locales" },
-    { "id": "mision_las_flores", "name": "Misión las Flores", "sectors": ["sur_muelle"], "colRange": [0, 5], "character": "Residencial, fraccionamientos" },
-    { "id": "villas_del_sol", "name": "Villas del Sol", "sectors": ["constituyentes", "sur_muelle"], "colRange": [0, 5], "character": "Residencial accesible" },
-    { "id": "playacar_fase1", "name": "Playacar Fase I", "sectors": ["playacar"], "colRange": [0, 29], "rowRange": [25, 27], "character": "Lujo, mansiones, golf" },
-    { "id": "playacar_fase2", "name": "Playacar Fase II", "sectors": ["playacar"], "colRange": [0, 29], "rowRange": [28, 31], "character": "Condos, resorts all-inclusive" }
+    { "id": "gonzalo_guerrero_n", "name": "Gonzalo Guerrero Norte", "sectors": ["norte"], "colRange": [0, 2], "character": "Trendy, nómadas digitales, Airbnb" },
+    { "id": "gonzalo_guerrero_s", "name": "Gonzalo Guerrero Sur", "sectors": ["sur"], "colRange": [0, 2], "character": "Vida nocturna, restaurantes locales" },
+    { "id": "fundadores_n", "name": "Fundadores Norte", "sectors": ["norte"], "colRange": [4, 10], "character": "5ta Avenida, turístico premium" },
+    { "id": "fundadores_s", "name": "Fundadores Sur", "sectors": ["sur"], "colRange": [4, 10], "character": "5ta Avenida, compras y entretenimiento" },
+    { "id": "zona_hotelera_n", "name": "Zona Hotelera Norte", "sectors": ["norte"], "colRange": [12, 14], "character": "Resorts, todo incluido" },
+    { "id": "zona_hotelera_s", "name": "Zona Hotelera Sur", "sectors": ["sur"], "colRange": [12, 14], "character": "Hoteles boutique, playa" }
   ],
   "events": [
     {
@@ -296,9 +159,9 @@
     {
       "id": "spring_break",
       "title": "Spring Break",
-      "description": "Miles de turistas llegan. Zona hotelera y 5ta se benefician.",
+      "description": "Miles de turistas llegan. 5ta y hoteles se benefician.",
       "probability": 0.06,
-      "effect": { "type": "zone_value_change", "zones": ["zona_hotelera", "quinta_avenida_w", "quinta_avenida_e"], "multiplier": 1.12 }
+      "effect": { "type": "zone_value_change", "zones": ["zona_hotelera", "quinta_w", "quinta_e"], "multiplier": 1.12 }
     },
     {
       "id": "nueva_ruta_aerea",
@@ -319,28 +182,21 @@
       "title": "Regulación de Airbnb",
       "description": "Nuevas regulaciones limitan rentas cortas en zonas residenciales.",
       "probability": 0.06,
-      "effect": { "type": "zone_value_change", "zones": ["gonzalo_guerrero", "centro"], "multiplier": 0.93 }
+      "effect": { "type": "zone_value_change", "zones": ["gonzalo_guerrero"], "multiplier": 0.93 }
     },
     {
       "id": "boom_nomadas",
       "title": "Boom de nómadas digitales",
-      "description": "Playa se vuelve viral en redes. Colosio y Gonzalo Guerrero suben.",
+      "description": "Playa se vuelve viral en redes. Gonzalo Guerrero sube.",
       "probability": 0.07,
-      "effect": { "type": "sector_value_change", "sectors": ["xcalacoco", "centro_gg"], "multiplier": 1.08 }
-    },
-    {
-      "id": "plaza_comercial_307",
-      "title": "Nuevo centro comercial en 307",
-      "description": "Gran plaza abre junto a la carretera. Zona comercial sube.",
-      "probability": 0.04,
-      "effect": { "type": "zone_value_change", "zones": ["highway_commercial_w", "highway_commercial_e", "ejidal_ctm"], "multiplier": 1.06 }
+      "effect": { "type": "sector_value_change", "sectors": ["norte", "sur"], "multiplier": 1.08 }
     },
     {
       "id": "festival_bpm",
       "title": "Festival BPM",
       "description": "El festival de música electrónica atrae miles de visitantes.",
       "probability": 0.06,
-      "effect": { "type": "zone_value_change", "zones": ["zona_hotelera", "quinta_avenida_w", "quinta_avenida_e"], "multiplier": 1.10 }
+      "effect": { "type": "zone_value_change", "zones": ["zona_hotelera", "quinta_w", "quinta_e"], "multiplier": 1.10 }
     },
     {
       "id": "dolar_sube",
@@ -352,30 +208,16 @@
     {
       "id": "crisis_global",
       "title": "Crisis económica global",
-      "description": "Recesión internacional. El turismo cae y los hoteles sufren.",
+      "description": "Recesión internacional. El turismo cae.",
       "probability": 0.03,
       "effect": { "type": "market_multiplier_bump", "delta": -0.12 }
-    },
-    {
-      "id": "ferry_expansion",
-      "title": "Ampliación del muelle",
-      "description": "El muelle fiscal se amplía para recibir cruceros.",
-      "probability": 0.04,
-      "effect": { "type": "sector_value_change", "sectors": ["sur_muelle"], "multiplier": 1.10 }
-    },
-    {
-      "id": "crucero_arriba",
-      "title": "Primer crucero en Playa",
-      "description": "Un crucero atraca en el nuevo muelle. Turismo de crucero llega.",
-      "probability": 0.03,
-      "effect": { "type": "zone_value_change", "zones": ["quinta_avenida_w", "quinta_avenida_e", "zona_hotelera"], "multiplier": 1.08 }
     },
     {
       "id": "temporada_alta_record",
       "title": "Temporada alta récord",
       "description": "Diciembre rompe récords de ocupación hotelera.",
       "probability": 0.06,
-      "effect": { "type": "zone_value_change", "zones": ["zona_hotelera", "quinta_avenida_w", "quinta_avenida_e"], "multiplier": 1.15 }
+      "effect": { "type": "zone_value_change", "zones": ["zona_hotelera", "quinta_w", "quinta_e"], "multiplier": 1.15 }
     },
     {
       "id": "escasez_materiales",

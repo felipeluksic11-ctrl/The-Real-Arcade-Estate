@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { useGameStore } from "@game/state/GameStore";
 import { eventBus } from "@game/events/EventSystem";
 import { BuildPanel } from "./BuildPanel";
 import scenarioJson from "@data/scenarios/playa-del-carmen.json";
 import { findPoiAtTile, findPoisNearTile } from "@data/PoiMapper";
+import { createLoan, getMaxLoanAmount, getInterestRate, getMonthlyDebtService } from "@game/economy/Debt";
+import { getReputationPriceModifier, getBuyRepDelta } from "@game/economy/Reputation";
+import { getCollectionProgress } from "@game/economy/CollectionBonus";
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("es-MX", {
@@ -62,30 +66,59 @@ export function PropertyPanel() {
     (p) => p.name !== poi?.name,
   ).slice(0, 4);
 
+  const market = useGameStore((s) => s.market);
+  const addLoan = useGameStore((s) => s.addLoan);
+  const updateReputation = useGameStore((s) => s.updateReputation);
+
   const isOwned = property.ownerId === player.id;
   const isForSale = property.forSale !== false;
-  const canAfford = player.cash >= property.currentMarketValue;
+
+  // Reputation affects price
+  const repModifier = getReputationPriceModifier(player.reputation);
+  const effectivePrice = Math.round(property.currentMarketValue * repModifier);
+
+  const canAffordCash = player.cash >= effectivePrice;
+  const maxLoan = getMaxLoanAmount(effectivePrice);
+  const downPayment = effectivePrice - maxLoan;
+  const canAffordWithMortgage = player.cash >= downPayment;
   const canBuy =
     isForSale &&
     !isOwned &&
     property.ownerId === null &&
-    canAfford &&
+    (canAffordCash || canAffordWithMortgage) &&
     actionsRemaining > 0;
   const canSell = isOwned && actionsRemaining > 0;
 
-  const handleBuy = () => {
+  const [showMortgage, setShowMortgage] = useState(false);
+
+  const handleBuy = (withMortgage: boolean) => {
     if (!canBuy) return;
-    updateCash(-property.currentMarketValue);
+
+    if (withMortgage) {
+      // Pay down payment, take loan for the rest
+      updateCash(-downPayment);
+      const loan = createLoan(property.id, effectivePrice, market);
+      addLoan(loan);
+    } else {
+      updateCash(-effectivePrice);
+    }
+
     updateProperty(property.id, {
       ownerId: player.id,
       status: "sold",
     });
     useAction();
+
+    // Reputation effect from buying
+    const repDelta = getBuyRepDelta(market.cyclePhase);
+    if (repDelta !== 0) updateReputation(repDelta);
+
     eventBus.emit("TRANSACTION_COMPLETE", {
       propertyId: property.id,
       type: "land_purchase",
-      amount: property.currentMarketValue,
+      amount: effectivePrice,
     });
+    setShowMortgage(false);
   };
 
   const handleSell = () => {
@@ -129,7 +162,7 @@ export function PropertyPanel() {
         {/* Header */}
         <div className="flex justify-between items-start mb-3">
           <div>
-            <h3 className="font-game text-sm text-game-accent mb-1">
+            <h3 className="font-display text-sm text-game-accent mb-1">
               {property.name}
             </h3>
             <div className="text-xs text-gray-400">{location.zoneName}</div>
@@ -163,7 +196,7 @@ export function PropertyPanel() {
         <div className="space-y-3 mb-6">
           <div className="flex justify-between">
             <span className="text-sm text-gray-400">Valor de mercado</span>
-            <span className="font-game text-sm text-game-gold">
+            <span className="font-mono text-sm text-game-gold">
               {formatCurrency(property.currentMarketValue)}
             </span>
           </div>
@@ -228,31 +261,107 @@ export function PropertyPanel() {
           )}
         </div>
 
+        {/* Reputation price effect */}
+        {repModifier !== 1 && !isOwned && isForSale && (
+          <div className={`text-xs mb-2 ${repModifier < 1 ? "text-game-success" : "text-game-danger"}`}>
+            {repModifier < 1 ? "Descuento por buena reputacion: -5%" : "Recargo por baja reputacion: +10%"}
+          </div>
+        )}
+
+        {/* Debt info for owned properties */}
+        {player.loans.length > 0 && isOwned && (
+          <div className="text-xs text-gray-500 mb-2">
+            Deuda mensual total: <span className="font-mono text-game-warning">{formatCurrency(getMonthlyDebtService(player.loans))}</span>
+          </div>
+        )}
+
         {/* Actions */}
         <div className="space-y-2">
-          {canBuy && (
-            <button
-              type="button"
-              onClick={handleBuy}
-              className="w-full py-2 bg-game-accent text-game-bg font-game
-                         text-xs rounded hover:bg-game-gold transition-colors"
-            >
-              COMPRAR — {formatCurrency(property.currentMarketValue)}
-            </button>
+          {canBuy && !showMortgage && (
+            <>
+              {canAffordCash && (
+                <button
+                  type="button"
+                  onClick={() => handleBuy(false)}
+                  className="w-full py-2 bg-game-accent text-game-bg font-display
+                             text-xs rounded hover:bg-game-gold transition-colors btn-press"
+                >
+                  COMPRAR CASH — {formatCurrency(effectivePrice)}
+                </button>
+              )}
+              {canAffordWithMortgage && (
+                <button
+                  type="button"
+                  onClick={() => setShowMortgage(true)}
+                  className="w-full py-2 bg-game-panel border border-game-accent text-game-accent font-display
+                             text-xs rounded hover:bg-game-accent hover:text-game-bg transition-colors btn-press"
+                >
+                  HIPOTECA — Enganche {formatCurrency(downPayment)}
+                </button>
+              )}
+            </>
           )}
+
+          {/* Mortgage details */}
+          {showMortgage && canBuy && (
+            <div className="bg-game-bg rounded-lg p-3 space-y-2 animate-slide-up">
+              <div className="font-display text-xs text-game-accent mb-2">DETALLES HIPOTECA</div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Enganche (25%)</span>
+                <span className="font-mono text-white">{formatCurrency(downPayment)}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Prestamo</span>
+                <span className="font-mono text-white">{formatCurrency(maxLoan)}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Tasa anual</span>
+                <span className="font-mono text-game-warning">{(getInterestRate(market) * 100).toFixed(0)}%</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Pago mensual</span>
+                <span className="font-mono text-game-warning">
+                  {formatCurrency(createLoan(property.id, effectivePrice, market).monthlyPayment)}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-gray-400">Plazo</span>
+                <span className="font-mono text-white">36 meses</span>
+              </div>
+              <div className="flex gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={() => handleBuy(true)}
+                  className="flex-1 py-2 bg-game-accent text-game-bg font-display
+                             text-xs rounded hover:bg-game-gold transition-colors btn-press"
+                >
+                  CONFIRMAR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMortgage(false)}
+                  className="flex-1 py-2 bg-game-panel border border-game-border text-gray-400 font-display
+                             text-xs rounded hover:border-game-danger hover:text-game-danger transition-colors btn-press"
+                >
+                  CANCELAR
+                </button>
+              </div>
+            </div>
+          )}
+
           {!canBuy && !isOwned && property.ownerId === null && isForSale && (
             <div className="text-center text-xs text-game-danger py-2">
-              {!canAfford
-                ? "Fondos insuficientes"
-                : "Sin acciones restantes"}
+              {actionsRemaining <= 0
+                ? "Sin acciones restantes"
+                : "Fondos insuficientes"}
             </div>
           )}
           {canSell && (
             <button
               type="button"
               onClick={handleSell}
-              className="w-full py-2 bg-game-success text-game-bg font-game
-                         text-xs rounded hover:bg-green-400 transition-colors"
+              className="w-full py-2 bg-game-success text-game-bg font-display
+                         text-xs rounded hover:bg-green-400 transition-colors btn-press"
             >
               VENDER — {formatCurrency(property.currentMarketValue)}
             </button>
@@ -291,10 +400,13 @@ export function PropertyPanel() {
         {/* Build options for owned vacant land */}
         <BuildPanel />
 
+        {/* Collection Progress */}
+        <CollectionProgressDisplay playerId={player.id} properties={properties} />
+
         {/* Value history */}
         {property.valueHistory.length > 1 && (
           <div className="mt-6">
-            <h4 className="font-game text-xs text-gray-400 mb-2">
+            <h4 className="font-display text-xs text-gray-400 mb-2">
               HISTORIAL DE VALOR
             </h4>
             <div className="space-y-1">
@@ -309,6 +421,46 @@ export function PropertyPanel() {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function CollectionProgressDisplay({
+  playerId,
+  properties,
+}: {
+  playerId: string;
+  properties: Record<string, import("@game/entities/PropertyEntity").PropertyEntity>;
+}) {
+  const progress = getCollectionProgress(properties, playerId);
+  const active = progress.filter((p) => p.owned > 0);
+
+  if (active.length === 0) return null;
+
+  return (
+    <div className="mt-4 pt-4 border-t border-game-border">
+      <h4 className="font-display text-xs text-game-gold mb-2">COLONIAS</h4>
+      <div className="space-y-2">
+        {active.map((col) => (
+          <div key={col.coloniaId}>
+            <div className="flex justify-between text-xs mb-0.5">
+              <span className={col.complete ? "text-game-gold" : "text-gray-400"}>
+                {col.coloniaName}
+                {col.complete && " +20%"}
+              </span>
+              <span className="font-mono text-gray-500">
+                {col.owned}/{col.total}
+              </span>
+            </div>
+            <div className="h-1 bg-game-bg rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full ${col.complete ? "bg-game-gold" : "bg-game-accent"}`}
+                style={{ width: `${col.total > 0 ? (col.owned / col.total) * 100 : 0}%` }}
+              />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

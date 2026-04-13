@@ -3,8 +3,17 @@ import type { RoleType } from "@config/roles";
 import type { GamePhase, GameplaySubphase } from "@config/constants";
 import { STARTING_CASH, MAX_ACTIONS_PER_TURN } from "@config/constants";
 import type { PropertyEntity } from "@game/entities/PropertyEntity";
+import type { AIPlayerState } from "@game/economy/AIPlayer";
 
 export type GameMode = "arcade" | "simulation";
+
+export interface LoanState {
+  principal: number;
+  interestRate: number;
+  monthlyPayment: number;
+  turnsRemaining: number;
+  propertyId: string;
+}
 
 export interface PlayerState {
   id: string;
@@ -15,6 +24,11 @@ export interface PlayerState {
   portfolio: string[];
   totalIncome: number;
   totalExpenses: number;
+  loans: LoanState[];
+  /** Broker-specific: zones where broker has established network presence */
+  brokerNetwork: string[];
+  /** Total commissions earned (broker role) */
+  totalCommissions: number;
 }
 
 export interface MarketState {
@@ -31,8 +45,11 @@ export interface GameState {
   currentTurn: number;
   maxTurns: number;
   actionsRemaining: number;
+  /** Deterministic seed for reproducible games (challenge mode) */
+  seed: number;
 
   player: PlayerState | null;
+  aiPlayers: AIPlayerState[];
   market: MarketState;
   properties: Record<string, PropertyEntity>;
   selectedPropertyId: string | null;
@@ -41,11 +58,17 @@ export interface GameState {
   setPhase: (phase: GamePhase) => void;
   setSubphase: (subphase: GameplaySubphase) => void;
   setResolving: (v: boolean) => void;
-  startGame: (role: RoleType, mode: GameMode, playerName: string) => void;
+  startGame: (role: RoleType, mode: GameMode, playerName: string, seed?: number) => void;
   selectProperty: (id: string | null) => void;
   updateProperty: (id: string, updates: Partial<PropertyEntity>) => void;
   setProperties: (properties: Record<string, PropertyEntity>) => void;
   updateCash: (amount: number) => void;
+  updateReputation: (delta: number) => void;
+  addLoan: (loan: LoanState) => void;
+  updateLoans: (loans: LoanState[]) => void;
+  addBrokerNetwork: (zoneId: string) => void;
+  addCommission: (amount: number) => void;
+  setAIPlayers: (aiPlayers: AIPlayerState[]) => void;
   updateMarket: (updates: Partial<MarketState>) => void;
   advanceTurn: () => void;
   useAction: () => void;
@@ -66,8 +89,10 @@ export const useGameStore = create<GameState>((set) => ({
   currentTurn: 0,
   maxTurns: 60,
   actionsRemaining: 0,
+  seed: Math.floor(Math.random() * 100000),
 
   player: null,
+  aiPlayers: [],
   market: { ...DEFAULT_MARKET },
   properties: {},
   isResolving: false,
@@ -77,12 +102,13 @@ export const useGameStore = create<GameState>((set) => ({
   setSubphase: (subphase) => set({ subphase }),
   setResolving: (v) => set({ isResolving: v }),
 
-  startGame: (role, mode, playerName) =>
+  startGame: (role, mode, playerName, seed?) =>
     set({
       phase: "gameplay",
       subphase: "planning",
       mode,
       currentTurn: 1,
+      seed: seed ?? Math.floor(Math.random() * 100000),
       actionsRemaining: MAX_ACTIONS_PER_TURN[role] ?? 3,
       player: {
         id: "player-1",
@@ -93,6 +119,9 @@ export const useGameStore = create<GameState>((set) => ({
         portfolio: [],
         totalIncome: 0,
         totalExpenses: 0,
+        loans: [],
+        brokerNetwork: [],
+        totalCommissions: 0,
       },
       market: { ...DEFAULT_MARKET },
     }),
@@ -132,6 +161,59 @@ export const useGameStore = create<GameState>((set) => ({
       };
     }),
 
+  updateReputation: (delta) =>
+    set((state) => {
+      if (!state.player) return state;
+      const newRep = Math.max(0, Math.min(100, state.player.reputation + delta));
+      return { player: { ...state.player, reputation: newRep } };
+    }),
+
+  addLoan: (loan) =>
+    set((state) => {
+      if (!state.player) return state;
+      return {
+        player: {
+          ...state.player,
+          loans: [...state.player.loans, loan],
+          cash: state.player.cash + loan.principal,
+          totalIncome: state.player.totalIncome + loan.principal,
+        },
+      };
+    }),
+
+  updateLoans: (loans) =>
+    set((state) => {
+      if (!state.player) return state;
+      return { player: { ...state.player, loans } };
+    }),
+
+  addBrokerNetwork: (zoneId) =>
+    set((state) => {
+      if (!state.player) return state;
+      if (state.player.brokerNetwork.includes(zoneId)) return state;
+      return {
+        player: {
+          ...state.player,
+          brokerNetwork: [...state.player.brokerNetwork, zoneId],
+        },
+      };
+    }),
+
+  addCommission: (amount) =>
+    set((state) => {
+      if (!state.player) return state;
+      return {
+        player: {
+          ...state.player,
+          cash: state.player.cash + amount,
+          totalCommissions: state.player.totalCommissions + amount,
+          totalIncome: state.player.totalIncome + amount,
+        },
+      };
+    }),
+
+  setAIPlayers: (aiPlayers) => set({ aiPlayers }),
+
   updateMarket: (updates) =>
     set((state) => ({
       market: { ...state.market, ...updates },
@@ -158,6 +240,7 @@ export const useGameStore = create<GameState>((set) => ({
       currentTurn: 0,
       actionsRemaining: 0,
       player: null,
+      aiPlayers: [],
       properties: {},
       selectedPropertyId: null,
       isResolving: false,

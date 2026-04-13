@@ -1,5 +1,6 @@
-export const TILE_WIDTH = 128;
-export const TILE_HEIGHT = 64;
+export const TILE_WIDTH = 132;
+export const TILE_HEIGHT = 66;
+export const TILE_DEPTH = 35;
 export const TILE_HALF_W = TILE_WIDTH / 2;
 export const TILE_HALF_H = TILE_HEIGHT / 2;
 

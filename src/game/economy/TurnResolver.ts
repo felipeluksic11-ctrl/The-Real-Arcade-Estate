@@ -4,6 +4,9 @@ import { tickMarket } from "./MarketCycle";
 import { revalueAllProperties } from "./PropertyValuation";
 import { rollEvent, applyEventEffect } from "./GameEvents";
 import { advanceConstruction } from "./Construction";
+import { processLoanPayments } from "./Debt";
+import { calculateTurnReputationDelta, getConstructionCompleteRepBonus } from "./Reputation";
+import { executeAITurn } from "./AIPlayer";
 import { seededRandom } from "@utils/math";
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -19,7 +22,7 @@ export async function resolveTurn(): Promise<void> {
 
   useGameStore.getState().setResolving(true);
   const turn = store.currentTurn;
-  const rand = seededRandom(turn * 7919 + 31);
+  const rand = seededRandom(turn * 7919 + store.seed);
 
   // Track summary data
   const constructionCompleted: string[] = [];
@@ -93,7 +96,17 @@ export async function resolveTurn(): Promise<void> {
     eventTitle = event.title;
   }
 
-  // --- Step 4: Income ---
+  // --- Step 3.5: AI Players ---
+  const aiPlayers = useGameStore.getState().aiPlayers;
+  if (aiPlayers.length > 0) {
+    const currentProps = useGameStore.getState().properties;
+    const currentMkt = useGameStore.getState().market;
+    const aiResult = executeAITurn(currentProps, aiPlayers, currentMkt, rand);
+    useGameStore.getState().setProperties(aiResult.properties);
+    useGameStore.getState().setAIPlayers(aiResult.aiPlayers);
+  }
+
+  // --- Step 4: Income & Debt ---
   eventBus.emit("TURN_STEP", { step: "income", label: "Recaudando renta..." });
   await delay(400);
 
@@ -107,6 +120,30 @@ export async function resolveTurn(): Promise<void> {
     }
     if (rentalIncome > 0) {
       useGameStore.getState().updateCash(rentalIncome);
+    }
+
+    // Process loan payments
+    if (currentPlayer.loans.length > 0) {
+      const { updatedLoans, totalPayment } = processLoanPayments(currentPlayer.loans);
+      useGameStore.getState().updateLoans(updatedLoans);
+      if (totalPayment > 0) {
+        useGameStore.getState().updateCash(-totalPayment);
+      }
+    }
+
+    // Reputation changes: construction completions
+    for (const _name of constructionCompleted) {
+      useGameStore.getState().updateReputation(getConstructionCompleteRepBonus());
+    }
+
+    // Reputation changes: ongoing turn-based delta
+    const repDelta = calculateTurnReputationDelta(
+      useGameStore.getState().player!,
+      currentProperties,
+      turn,
+    );
+    if (repDelta !== 0) {
+      useGameStore.getState().updateReputation(repDelta);
     }
 
     // Calculate portfolio value after

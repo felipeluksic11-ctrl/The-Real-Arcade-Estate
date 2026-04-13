@@ -83,7 +83,7 @@ export function EventToast() {
           className={`bg-game-panel/95 border ${toast.color ?? "border-game-accent"} rounded-lg p-3
                      backdrop-blur-sm animate-slide-up`}
         >
-          <h4 className="font-game text-xs text-game-accent mb-1">
+          <h4 className="font-display text-xs text-game-accent mb-1">
             {toast.title}
           </h4>
           <p className="text-xs text-gray-300">{toast.description}</p>

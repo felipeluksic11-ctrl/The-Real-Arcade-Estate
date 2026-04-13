@@ -123,3 +123,77 @@ export function advanceConstruction(
 function getBuildOption(type: PropertyEntity["type"]): BuildOption | undefined {
   return BUILD_OPTIONS.find((o) => o.type === type);
 }
+
+// --- Upgrade System ---
+
+export interface UpgradeOption {
+  id: string;
+  label: string;
+  description: string;
+  cost: number;
+  turnsToComplete: number;
+  effect: {
+    floorsAdded?: number;
+    unitsAdded?: number;
+    occupancyBoost?: number;
+    rentalYieldBoost?: number;
+  };
+}
+
+export const UPGRADE_OPTIONS: UpgradeOption[] = [
+  {
+    id: "add_floor",
+    label: "Agregar Piso",
+    description: "+1 piso, +2 unidades",
+    cost: 200_000,
+    turnsToComplete: 3,
+    effect: { floorsAdded: 1, unitsAdded: 2 },
+  },
+  {
+    id: "renovate",
+    label: "Renovar",
+    description: "+15% ocupacion",
+    cost: 100_000,
+    turnsToComplete: 2,
+    effect: { occupancyBoost: 0.15 },
+  },
+  {
+    id: "amenities",
+    label: "Amenidades",
+    description: "Alberca/rooftop: +20% renta",
+    cost: 150_000,
+    turnsToComplete: 2,
+    effect: { rentalYieldBoost: 0.2 },
+  },
+  {
+    id: "premium_finish",
+    label: "Acabados Premium",
+    description: "+10% valor mercado, +10% renta",
+    cost: 250_000,
+    turnsToComplete: 3,
+    effect: { rentalYieldBoost: 0.1, occupancyBoost: 0.05 },
+  },
+];
+
+/**
+ * Apply an upgrade to a completed property.
+ * Returns the property in "under_construction" state for the upgrade duration.
+ */
+export function applyUpgrade(
+  property: PropertyEntity,
+  upgrade: UpgradeOption,
+): PropertyEntity {
+  return {
+    ...property,
+    status: "under_construction",
+    constructionProgress: 0,
+    constructionTimeRemaining: upgrade.turnsToComplete,
+    constructionCost: property.constructionCost + upgrade.cost,
+    floors: property.floors + (upgrade.effect.floorsAdded ?? 0),
+    units: property.units + (upgrade.effect.unitsAdded ?? 0),
+    occupancyRate: Math.min(1, property.occupancyRate + (upgrade.effect.occupancyBoost ?? 0)),
+    monthlyRentalIncome: Math.round(
+      property.monthlyRentalIncome * (1 + (upgrade.effect.rentalYieldBoost ?? 0)),
+    ),
+  };
+}

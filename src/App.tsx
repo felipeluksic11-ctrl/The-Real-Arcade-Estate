@@ -4,6 +4,8 @@ import { GameOver } from "@ui/screens/GameOver";
 import { GameHUD } from "@ui/panels/GameHUD";
 import { PropertyPanel } from "@ui/panels/PropertyPanel";
 import { EventToast } from "@ui/panels/EventToast";
+import { TutorialOverlay } from "@ui/overlays/TutorialOverlay";
+import { HintsOverlay } from "@ui/overlays/HintsOverlay";
 
 export function App() {
   return (
@@ -12,6 +14,8 @@ export function App() {
       <GameHUD />
       <PropertyPanel />
       <EventToast />
+      <TutorialOverlay />
+      <HintsOverlay />
       <GameOver />
     </ErrorBoundary>
   );

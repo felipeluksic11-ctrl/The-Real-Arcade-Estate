@@ -146,12 +146,9 @@ function zoneTypeToPropertyZone(zoneType: string): ZoneType {
  * Street names for flavor — placed on road rows.
  */
 const STREET_NAMES: Record<number, string> = {
-  7: "Calle 38",
-  8: "Calle 38",
-  15: "Av. Constituyentes",
-  16: "Av. Constituyentes",
-  23: "Acceso Playacar",
-  24: "Acceso Playacar",
+  0: "Calle 12",
+  5: "Av. Constituyentes",
+  10: "Calle 4",
 };
 
 class ScenarioProvider implements IDataProvider {
@@ -204,11 +201,11 @@ class ScenarioProvider implements IDataProvider {
         const colonia = findColonia(col, row, sector);
         const specialTile = findSpecialTile(col, row);
 
-        // Determine if this tile is a road
-        const isRoad =
-          sector?.type === "road" ||
-          zone?.type === "road" ||
-          zone?.type === "road_special";
+        // Determine road direction for rendering
+        const sectorIsRoad = sector?.type === "road";
+        const zoneIsRoad = zone?.type === "road";
+        const zoneIsSpecial = zone?.type === "road_special";
+        const isRoad = sectorIsRoad || zoneIsRoad || zoneIsSpecial;
 
         // Determine if buildable
         const isBuildable =
@@ -218,12 +215,21 @@ class ScenarioProvider implements IDataProvider {
           zone?.type !== "water" &&
           zone?.type !== "beach";
 
-        // Determine tile type for rendering
-        let tileType = zone?.type ?? "water";
-        if (isRoad) {
-          tileType = zone?.type === "road_special" ? "road_special" : "road";
+        // Determine tile type with road direction
+        let tileType: string = zone?.type ?? "water";
+        if (specialTile) {
+          tileType = "infrastructure";
+        } else if (sectorIsRoad && zoneIsRoad) {
+          tileType = "road_intersection";
+        } else if (sectorIsRoad && zoneIsSpecial) {
+          tileType = "road_special"; // 5ta crossing stays special
+        } else if (sectorIsRoad && zone?.type !== "beach" && zone?.type !== "water") {
+          tileType = "road_ew";
+        } else if (zoneIsRoad) {
+          tileType = "road_ns";
+        } else if (zoneIsSpecial) {
+          tileType = "road_special";
         }
-        if (specialTile) tileType = "infrastructure";
 
         // Determine if this parcel is developed or vacant
         const developedPct = zone ? getDevelopedPct(zone, sector) : 0;
@@ -296,7 +302,7 @@ class ScenarioProvider implements IDataProvider {
 
             const constructionCost = landPrice * (0.8 + rand() * 0.6);
             const totalValue = landPrice + constructionCost;
-            const floors = buildType === "hotel" ? 4 + Math.floor(rand() * 4) : 2 + Math.floor(rand() * 4);
+            const floors = buildType === "hotel" ? 2 + Math.floor(rand() * 3) : 1 + Math.floor(rand() * 2);
             const units = buildType === "hotel" ? floors * 5 : floors * 2;
             const rentalYield = zone.rentalYield?.shortTerm ?? zone.rentalYield?.longTerm ?? 0.06;
 
